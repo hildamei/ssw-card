@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SSW Pengolahan Makanan (Ver 5.1) — Modul & Tryout</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -17,25 +20,27 @@
     .card-flipped .card-inner { transform: rotateY(180deg); }
     .card-front, .card-back { backface-visibility: hidden; }
     .card-back { transform: rotateY(180deg); }
+    html.dark body { background-color: #0f172a; color: #f1f5f9; }
+    html.dark header { background-color: rgba(15, 23, 42, 0.95); border-color: #1e293b; }
+    html.dark .bg-white { background-color: #1e293b !important; color: #f1f5f9; }
+    html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-100 { background-color: #334155 !important; color: #e2e8f0; }
+    html.dark .bg-slate-200, html.dark .bg-slate-200\/70 { background-color: #334155 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100 { border-color: #334155 !important; }
+    html.dark .text-slate-900, html.dark .text-\[\#1E2A4A\] { color: #f8fafc !important; }
+    html.dark .text-slate-800, html.dark .text-slate-700 { color: #e2e8f0 !important; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark ruby rt { color: #34d399; }
+    html.dark input, html.dark select { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+    html.dark tr:hover { background-color: rgba(51, 65, 85, 0.45) !important; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-
-  <!-- NAVBAR -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-jp font-black text-lg">食</div>
-        <div class="leading-tight">
-          <div class="font-extrabold text-sm sm:text-base text-slate-900">SSW Pengolahan Makanan</div>
-          <div class="text-[11px] text-slate-500">Ver 5.1 • Modul, Kotoba, Flashcard & Tryout</div>
-        </div>
-      </div>
-
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col transition-colors duration-200">
       <div class="flex items-center gap-1.5">
-        <button onclick="setFontScale(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Perkecil font">A-</button>
-        <button onclick="setFontScale(0)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Reset font">A</button>
-        <button onclick="setFontScale(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Perbesar font">A+</button>
+        <button onclick="setFontScale(-1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold transition" title="Perkecil font">A-</button>
+        <button onclick="setFontScale(0)" id="fontScaleLabel" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold min-w-[44px] transition" title="Reset font (100%)">100%</button>
+        <button onclick="setFontScale(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold transition" title="Perbesar font">A+</button>
+        <button onclick="toggleDarkMode()" id="darkModeBtn" class="ml-1 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm transition" title="Toggle Dark Mode">🌙</button>
       </div>
     </div>
 
@@ -659,10 +664,41 @@
     let fcStreak = 0;
     let fcHintVisible = false;
     let fcCurrentChoices = [];
+
     function setFontScale(delta) {
       if (delta === 0) fontScale = 0;
-      else fontScale = Math.max(-2, Math.min(3, fontScale + delta));
-      document.getElementById('appRoot').style.fontSize = `${100 + fontScale * 10}%`;
+      else fontScale = Math.max(-3, Math.min(10, fontScale + delta));
+      const pct = 100 + fontScale * 10;
+      document.documentElement.style.fontSize = `${pct}%`;
+      const lbl = document.getElementById('fontScaleLabel');
+      if (lbl) lbl.textContent = `${pct}%`;
+      try { localStorage.setItem('ssw_font_scale', String(fontScale)); } catch (e) {}
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const btn = document.getElementById('darkModeBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('ssw_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function initPrefs() {
+      try {
+        const savedTheme = localStorage.getItem('ssw_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+          const btn = document.getElementById('darkModeBtn');
+          if (btn) btn.textContent = '☀️';
+        }
+        const savedScale = parseInt(localStorage.getItem('ssw_font_scale') || '0', 10);
+        if (!Number.isNaN(savedScale) && savedScale !== 0) {
+          fontScale = Math.max(-3, Math.min(10, savedScale));
+          const pct = 100 + fontScale * 10;
+          document.documentElement.style.fontSize = `${pct}%`;
+          const lbl = document.getElementById('fontScaleLabel');
+          if (lbl) lbl.textContent = `${pct}%`;
+        }
+      } catch (e) {}
     }
 
     function switchTab(tab) {
@@ -931,6 +967,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initPrefs();
       renderQuestion();
       renderVocab();
     });
