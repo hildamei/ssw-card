@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="light">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,1198 +8,481 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
-            jp: ['Noto Sans JP', 'sans-serif']
-          },
-          colors: {
-            matcha: '#1F7A5A',
-            forest: '#14533D',
-            washi: '#F5F7F6',
-            sumi: '#0D1412',
-            charcoal: '#16201D'
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; transition: background-color 0.2s, color 0.2s; }
+    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; }
     .font-jp { font-family: 'Noto Sans JP', sans-serif; }
-    .card-shadow { box-shadow: 0 10px 28px -10px rgba(20, 83, 61, 0.1), 0 2px 8px -2px rgba(0, 0, 0, 0.04); }
-    .dark .card-shadow { box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6); }
-    .fade-in { animation: fadeIn 0.22s ease-out forwards; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .pop-correct { animation: popScale 0.22s ease-out; }
-    @keyframes popScale { 0% { transform: scale(1); } 50% { transform: scale(1.015); } 100% { transform: scale(1); } }
-    .shake-wrong { animation: shake 0.28s ease-in-out; }
-    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    ruby rt { font-size: 0.58em; font-weight: 500; color: #059669; }
+    .card-flip { perspective: 1000px; }
+    .card-inner { transition: transform 0.45s; transform-style: preserve-3d; }
+    .card-flipped .card-inner { transform: rotateY(180deg); }
+    .card-front, .card-back { backface-visibility: hidden; }
+    .card-back { transform: rotateY(180deg); }
   </style>
 </head>
-<body class="bg-washi text-slate-800 dark:bg-sumi dark:text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- ==================== NAVBAR ==================== -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-washi/95 dark:bg-sumi/95 border-b border-emerald-900/10 dark:border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">
-      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group">
-        <div class="w-9 h-9 rounded-xl bg-matcha text-white flex items-center justify-center font-jp font-black text-base shadow-sm group-hover:scale-105 transition">
-          食
-        </div>
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-jp font-black text-lg">食</div>
         <div class="leading-tight">
-          <div class="font-extrabold text-sm sm:text-base text-forest dark:text-emerald-300 flex items-center gap-1.5">
-            SSW 飲食料品
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-matcha/15 text-matcha dark:text-emerald-300 font-bold">Ver 5.1</span>
-          </div>
-          <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">Pengolahan Makanan & Minuman • April 2026</p>
+          <div class="font-extrabold text-sm sm:text-base text-slate-900">SSW Pengolahan Makanan</div>
+          <div class="text-[11px] text-slate-500">Ver 5.1 • Modul, Kotoba, Flashcard & Tryout</div>
         </div>
-      </button>
-
-      <div class="flex items-center gap-2">
-        <button onclick="switchMode('home')" id="navBtn-home" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">Beranda</button>
-        <button onclick="switchMode('flashcard')" id="navBtn-flashcard" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">Flashcard</button>
-        <button onclick="switchMode('vocab')" id="navBtn-vocab" class="px-3 py-1.5 rounded-xl text-xs font-bold transition">Kotoba</button>
-        <div class="hidden sm:flex items-center bg-slate-200/70 dark:bg-slate-800 p-0.5 rounded-xl text-[11px] font-bold">
-          <button onclick="changeFontSize(-1)" title="Perkecil Font" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-charcoal transition">A-</button>
-          <button onclick="changeFontSize(0)" title="Reset Font" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-charcoal transition">A</button>
-          <button onclick="changeFontSize(1)" title="Perbesar Font" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-charcoal transition">A+</button>
-        </div>
-        <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-charcoal flex items-center justify-center text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-          <span id="themeIcon">🌙</span>
-        </button>
       </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="setFontScale(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Perkecil font">A-</button>
+        <button onclick="setFontScale(0)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Reset font">A</button>
+        <button onclick="setFontScale(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Perbesar font">A+</button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="max-w-5xl mx-auto px-4 flex gap-2 pb-2 overflow-x-auto">
+      <button onclick="switchTab('quiz')" id="tabBtn-quiz" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-600 text-white">📝 Tryout Soal</button>
+      <button onclick="switchTab('flashcard')" id="tabBtn-flashcard" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">🃏 Flashcard Kanji</button>
+      <button onclick="switchTab('vocab')" id="tabBtn-vocab" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200">📚 Tabel Kotoba</button>
     </div>
   </header>
 
-  <!-- ==================== MAIN ==================== -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex flex-col">
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6" id="appRoot">
 
-    <!-- ==================== HOME VIEW ==================== -->
-    <section id="view-home" class="fade-in space-y-6">
-      <!-- Hero Banner -->
-      <div class="bg-gradient-to-br from-matcha to-forest dark:from-emerald-800 dark:to-teal-950 rounded-3xl p-6 sm:p-8 text-white card-shadow space-y-4">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold">
-          <span>🍱</span> 特定技能1号 • 飲食料品製造業 (Ver. 5.1)
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
-          Modul Belajar, Flashcard & Tryout 100 Soal SSW
-        </h1>
-        <p class="text-xs sm:text-sm text-emerald-50/90 max-w-2xl">
-          Dilengkapi <strong>Flashcard Interaktif</strong> Kanji & Kotoba serta <strong>100 Soal Tryout</strong> berdasarkan seluruh isi modul PDF (Bab 1–3): Higiene Umum, Faktor Bahaya, Alergen 9+20 (Update <strong>カシューナッツ</strong> April 2026), Suhu & Pendinginan, HACCP, hingga K3.
-        </p>
-        <div class="flex flex-wrap gap-2.5 pt-1">
-          <button onclick="startQuiz('ALL')" class="px-5 py-2.5 rounded-xl bg-white text-forest hover:bg-emerald-50 font-extrabold text-xs sm:text-sm transition shadow-sm">
-            📝 Mulai Tryout 100 Soal
-          </button>
-          <button onclick="switchMode('flashcard')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm transition">
-            🗂️ Flashcard Kanji & Kotoba
-          </button>
-          <button onclick="switchMode('vocab')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm transition">
-            📚 Daftar Kotoba
-          </button>
-        </div>
-      </div>
-
-      <!-- Progress Summary -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 card-shadow">
-          <div class="text-2xl font-black text-matcha dark:text-emerald-400" id="statTotalVocab">0</div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Istilah & Kotoba</div>
-        </div>
-        <div class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 card-shadow">
-          <div class="text-2xl font-black text-forest dark:text-emerald-300" id="statTotalQuestions">0</div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Bank Soal Ujian</div>
-        </div>
-        <div class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 card-shadow">
-          <div class="text-2xl font-black text-amber-600 dark:text-amber-400" id="statBestScore">0%</div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Skor Terbaik</div>
-        </div>
-        <div class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 card-shadow">
-          <div class="text-2xl font-black text-indigo-600 dark:text-indigo-400" id="statAttempts">0</div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tryout Selesai</div>
-        </div>
-      </div>
-
-      <!-- Module Chapters Grid -->
-      <div class="space-y-3">
-        <h2 class="text-sm sm:text-base font-extrabold text-forest dark:text-emerald-200">Latihan per Bab & Topik Modul</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="chapterGrid"></div>
-      </div>
-    </section>
-
-    <!-- ==================== FLASHCARD VIEW ==================== -->
-    <section id="view-flashcard" class="hidden fade-in max-w-xl mx-auto w-full space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- ==================== TAB 1: TRYOUT SOAL ==================== -->
+    <section id="view-quiz" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-forest dark:text-emerald-200">Flashcard Kanji & Kotoba SSW</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Pilih arti yang benar atau ketuk kartu untuk melihat cara baca (kana) dan catatan.</p>
+          <h2 class="font-extrabold text-slate-900">Latihan Soal Ujian PM / SSW</h2>
+          <p class="text-xs text-slate-500">Dilengkapi furigana otomatis di atas kanji & terjemahan arti bahasa Indonesia.</p>
         </div>
-        <span id="fcCounter" class="px-3 py-1 rounded-lg bg-forest text-white text-xs font-bold self-start sm:self-auto">1 / 500</span>
-      </div>
-
-      <div class="flex flex-wrap gap-1.5" id="fcFilterBar"></div>
-
-      <!-- Mode Toggle: Tebak Arti vs Kartu Balik -->
-      <div class="flex items-center justify-between bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-bold">
-        <button id="fcModeQuiz" onclick="setFcMode('quiz')" class="flex-1 py-1.5 rounded-lg bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm transition">
-          🎯 Tebak Arti (4 Pilihan)
-        </button>
-        <button id="fcModeFlip" onclick="setFcMode('flip')" class="flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 transition">
-          🗂️ Kartu Balik (Hafalan)
-        </button>
-      </div>
-
-      <!-- Interactive Card -->
-      <button type="button" onclick="flipFlashcard()" class="w-full text-left focus:outline-none group">
-        <div id="fcCard" class="bg-white dark:bg-charcoal border-2 border-slate-200/90 dark:border-slate-700 hover:border-matcha rounded-3xl p-7 sm:p-9 card-shadow min-h-[210px] flex flex-col items-center justify-center text-center space-y-2.5 transition cursor-pointer">
-          <div id="fcFront" class="space-y-3 w-full">
-            <span id="fcTopicBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-matcha/15 text-matcha dark:text-emerald-300 text-[10px] font-bold uppercase tracking-wider">HIGIENE</span>
-            <div id="fcJp" class="font-jp font-black text-4xl sm:text-5xl text-forest dark:text-emerald-200 leading-snug">食</div>
-            <div id="fcFrontKana" class="font-jp font-bold text-lg sm:text-xl text-matcha dark:text-emerald-400"></div>
-            <p class="font-jp text-[11px] font-semibold text-slate-400 pt-1">👆 タップして意味を見る（Ketuk untuk melihat arti）</p>
+        <div class="flex items-center gap-2">
+          <div class="bg-slate-100 p-1 rounded-xl flex gap-1 text-xs font-bold">
+            <button id="langBtn-jp" onclick="setQuizLang('jp')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition">日本語</button>
+            <button id="langBtn-id" onclick="setQuizLang('id')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">ID</button>
           </div>
-          <div id="fcBack" class="hidden space-y-2 w-full fade-in">
-            <div id="fcBackJp" class="font-jp font-bold text-lg text-slate-500 dark:text-slate-400"></div>
-            <div id="fcKana" class="font-jp font-black text-xl sm:text-2xl text-matcha dark:text-emerald-400"></div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pt-1">Arti / Meaning</div>
-            <div id="fcId" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white"></div>
-            <div id="fcNote" class="text-xs text-slate-600 dark:text-slate-300 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/60 rounded-xl p-2.5 mt-2"></div>
-          </div>
-        </div>
-      </button>
-
-      <!-- 4 Multiple Choice Options (for Quiz Mode) -->
-      <div id="fcOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-      <div id="fcFeedback" class="hidden text-center text-xs font-extrabold p-2.5 rounded-xl fade-in"></div>
-
-      <!-- Flashcard Controls -->
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button onclick="prevFlashcard()" class="flex-1 py-2.5 px-4 rounded-xl bg-white dark:bg-charcoal border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold transition">
-          ← Sebelumnya
-        </button>
-        <button onclick="shuffleFlashcards()" class="py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-bold transition">
-          🔀 Acak
-        </button>
-        <button onclick="nextFlashcard()" class="flex-1 py-2.5 px-4 rounded-xl bg-matcha hover:bg-forest text-white text-xs sm:text-sm font-bold transition">
-          Berikutnya →
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== VOCAB / KOTOBA VIEW ==================== -->
-    <section id="view-vocab" class="hidden fade-in space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-forest dark:text-emerald-200">Daftar Kotoba & Istilah Resmi</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Belajar lewat tabel ringkas atau kartu, filter per bab, dan cari istilah dengan cepat.</p>
-        </div>
-        <div class="flex items-center gap-2 self-start sm:self-auto">
-          <div class="flex items-center bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl text-[11px] font-bold">
-            <button id="vocabViewTable" onclick="setVocabView('table')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm transition">📋 Tabel</button>
-            <button id="vocabViewCard" onclick="setVocabView('card')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 transition">🗂️ Kartu</button>
-          </div>
+          <button onclick="restartQuiz()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">↺ Ulang</button>
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex flex-wrap gap-1.5" id="vocabFilterBar"></div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <select id="vocabSort" onchange="renderVocab()" class="px-2.5 py-2 rounded-xl bg-white dark:bg-charcoal border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:border-matcha transition">
-            <option value="chapter">Sort: By Chapter</option>
-            <option value="default">Sort: Default Order</option>
-            <option value="en">Sort: A–Z (English)</option>
-          </select>
-          <div class="relative flex-1 sm:w-56">
-            <input id="vocabSearch" type="text" oninput="renderVocab()" placeholder="Search kanji, kana, or English..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-charcoal border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-matcha transition" />
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
-          </div>
-        </div>
+      <!-- Progress -->
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500 px-1">
+        <span id="quizProgressText">Soal 1 / 10</span>
+        <span id="quizScoreText" class="text-emerald-700">Skor: 0</span>
       </div>
-
-      <!-- Tabel List Kotoba -->
-      <div id="vocabTableWrap" class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl card-shadow overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-emerald-50/80 dark:bg-emerald-950/50 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-forest dark:text-emerald-300">
-                <th class="py-3 px-3 sm:px-4 w-10 text-center">#</th>
-                <th class="py-3 px-3 sm:px-4">Kanji / Term</th>
-                <th class="py-3 px-3 sm:px-4">Reading (Kana)</th>
-                <th class="py-3 px-3 sm:px-4">Meaning (English)</th>
-                <th class="py-3 px-3 sm:px-4 hidden md:table-cell">Chapter</th>
-                <th class="py-3 px-3 sm:px-4 hidden lg:table-cell">Note</th>
-              </tr>
-            </thead>
-            <tbody id="vocabTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tampilan Kartu Kotoba -->
-      <div class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="vocabGrid"></div>
-    </section>
-
-    <!-- ==================== QUIZ VIEW ==================== -->
-    <section id="view-quiz" class="hidden fade-in space-y-4 max-w-2xl mx-auto w-full">
-      <div class="flex items-center justify-between gap-2">
-        <button onclick="goHome()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">
-          ← Beranda
-        </button>
-        <div class="flex items-center gap-2 text-xs font-bold">
-          <div class="flex items-center bg-slate-200/80 dark:bg-slate-800 p-0.5 rounded-xl text-[11px] font-bold">
-            <button id="quizLangId" onclick="setQuizLang('id')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm transition">ID</button>
-            <button id="quizLangJp" onclick="setQuizLang('jp')" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 transition font-jp">日本語</button>
-          </div>
-          <span id="quizTopicBadge" class="px-2.5 py-1 rounded-lg bg-matcha/15 text-matcha dark:text-emerald-300">Bab 1-3</span>
-          <span class="text-matcha dark:text-emerald-400">✓<span id="qCorrect">0</span></span>
-          <span class="text-red-500">✕<span id="qWrong">0</span></span>
-          <span class="px-2.5 py-1 rounded-lg bg-forest text-white" id="qProgress">1 / 12</span>
-        </div>
-      </div>
-
-      <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-        <div id="qProgressBar" class="h-full bg-matcha transition-all duration-300 rounded-full" style="width: 10%;"></div>
-      </div>
-
-      <!-- Sticky Top Next Bar -->
-      <div id="topNextBar" class="hidden rounded-2xl p-3 border flex items-center justify-between gap-3 fade-in sticky top-16 z-20 shadow-md">
-        <div class="min-w-0">
-          <div id="topFbTitle" class="font-extrabold text-xs sm:text-sm truncate">Benar!</div>
-          <div id="topFbSub" class="text-[11px] text-slate-600 dark:text-slate-300 truncate font-jp"></div>
-        </div>
-        <button onclick="nextQuestion()" id="topNextBtn" class="px-4 py-2 rounded-xl bg-forest hover:bg-emerald-900 text-white font-extrabold text-xs transition shrink-0">
-          Lanjut →
-        </button>
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="quizProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 10%"></div>
       </div>
 
       <!-- Question Card -->
-      <div class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-7 card-shadow space-y-3">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-matcha dark:text-emerald-400" id="qRef">Bab 2 • Higiene Pangan</div>
-        <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-relaxed" id="qText"></div>
-        <div id="qSubText" class="hidden text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-3">
+        <div id="quizRef" class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">BAB 2 • HIGIENE</div>
+        <div id="quizQuestionMain" class="font-jp font-bold text-lg sm:text-xl text-slate-900 leading-loose"></div>
+        <div id="quizQuestionSub" class="text-sm text-slate-500 border-t border-slate-100 pt-3"></div>
       </div>
 
       <!-- Options -->
-      <div id="qOptions" class="space-y-2.5"></div>
+      <div id="quizOptions" class="grid grid-cols-1 gap-3"></div>
 
       <!-- Explanation -->
-      <div id="qExplanation" class="hidden bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 rounded-2xl p-4 space-y-1.5 fade-in">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-matcha dark:text-emerald-400">Pembahasan Modul</div>
-        <div class="font-jp text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100" id="qExpJp"></div>
-        <div class="text-xs text-slate-600 dark:text-slate-300" id="qExpId"></div>
+      <div id="quizExp" class="hidden rounded-2xl p-4 border text-sm space-y-1.5"></div>
+
+      <!-- Next Button -->
+      <div class="flex justify-end">
+        <button id="quizNextBtn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+          Soal Berikutnya →
+        </button>
       </div>
     </section>
 
-    <!-- ==================== SUMMARY VIEW ==================== -->
-    <section id="view-summary" class="hidden fade-in max-w-2xl mx-auto w-full space-y-5">
-      <div class="bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 card-shadow text-center space-y-4">
-        <div id="sumEmoji" class="text-5xl">🎉</div>
-        <h2 id="sumTitle" class="text-2xl font-extrabold text-forest dark:text-emerald-200">Tryout Selesai!</h2>
-        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700">
-            <div class="text-2xl font-black text-matcha dark:text-emerald-400" id="sumAcc">0%</div>
-            <div class="text-[11px] font-semibold text-slate-500">Akurasi</div>
+    <!-- ==================== TAB 2: FLASHCARD ==================== -->
+    <section id="view-flashcard" class="hidden space-y-4 max-w-2xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex gap-1.5">
+          <button onclick="setFcMode('flip')" id="fcMode-flip" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Kartu Balik</button>
+          <button onclick="setFcMode('quiz')" id="fcMode-quiz" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Tebak Arti (4 Pilihan)</button>
+        </div>
+        <span id="fcCounter" class="text-xs font-bold text-slate-500">1 / 12</span>
+      </div>
+
+      <!-- Flip Card -->
+      <div id="fcFlipWrap" class="card-flip cursor-pointer" onclick="toggleFlip()">
+        <div id="fcCardInner" class="card-inner relative w-full min-h-[260px]">
+          <div class="card-front absolute inset-0 bg-white rounded-3xl border border-slate-200 shadow-sm p-8 flex flex-col items-center justify-center text-center">
+            <div id="fcBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 mb-4">HIGIENE</div>
+            <div id="fcFrontKana" class="font-jp text-sm sm:text-base font-semibold text-emerald-600 mb-1"></div>
+            <div id="fcJp" class="font-jp text-3xl sm:text-5xl font-black text-slate-900"></div>
+            <p class="text-xs text-slate-400 mt-6">Ketuk kartu untuk melihat arti & catatan</p>
           </div>
-          <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/60">
-            <div class="text-2xl font-black text-matcha dark:text-emerald-400" id="sumOk">0</div>
-            <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Benar</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200/70 dark:border-red-900/60">
-            <div class="text-2xl font-black text-red-500" id="sumErr">0</div>
-            <div class="text-[11px] font-semibold text-red-700 dark:text-red-300">Salah</div>
+          <div class="card-back absolute inset-0 bg-emerald-700 text-white rounded-3xl shadow-sm p-8 flex flex-col items-center justify-center text-center space-y-2">
+            <div id="fcBackKana" class="font-jp text-sm text-emerald-200"></div>
+            <div id="fcBackMeaning" class="text-2xl sm:text-3xl font-extrabold"></div>
+            <div id="fcBackNote" class="text-xs sm:text-sm text-emerald-100 max-w-md pt-2"></div>
           </div>
         </div>
-        <div class="flex flex-wrap justify-center gap-2.5 pt-2">
-          <button id="btnRetryWrong" onclick="retryWrong()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm transition">
-            🔄 Ulangi yang Salah (<span id="retryCount">0</span>)
-          </button>
-          <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm transition">
-            Kembali ke Beranda
-          </button>
+      </div>
+
+      <!-- 4-Choice Quiz Mode inside Flashcard -->
+      <div id="fcQuizWrap" class="hidden space-y-3">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-7 text-center">
+          <div id="fcqKana" class="font-jp text-sm font-semibold text-emerald-600 mb-1"></div>
+          <div id="fcqJp" class="font-jp text-3xl sm:text-4xl font-black text-slate-900"></div>
         </div>
+        <div id="fcqOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="fcqFeedback" class="hidden text-center text-sm font-bold p-2.5 rounded-xl"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button onclick="prevFc()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-sm">← Sebelumnya</button>
+        <button onclick="shuffleFc()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs">🔀 Acak</button>
+        <button onclick="nextFc()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Selanjutnya →</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TABEL KOTOBA ==================== -->
+    <section id="view-vocab" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input id="vocabSearch" oninput="renderVocab()" type="text" placeholder="Cari kanji, kana, atau arti..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="vocabSort" onchange="renderVocab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+          <option value="default">Urutan Default</option>
+          <option value="ch">Urutkan per Bab</option>
+          <option value="az">Urutkan A–Z (Arti)</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="p-3">#</th>
+              <th class="p-3">Kanji / Istilah</th>
+              <th class="p-3">Kana</th>
+              <th class="p-3">Meaning</th>
+              <th class="p-3">Bab</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
     </section>
 
   </main>
 
-  <footer class="py-4 text-center text-[11px] text-slate-400 border-t border-slate-200/60 dark:border-slate-800/80">
-    Modul SSW Pengolahan Makanan & Minuman (飲食料品製造業) • Referensi Ver. 5.1 (April 2026)
-  </footer>
-
   <script>
-    const CHAPTERS = [
-      { id: 'HIGIENE', icon: '🧼', title: 'Higiene Umum & 5S', desc: 'Dasar kebersihan, cuci tangan, pakaian kerja, 5S & FIFO.' },
-      { id: 'BAHAYA', icon: '🦠', title: 'Bahaya & Alergen', desc: 'Bakteri, virus, parasit, bahaya fisik/kimia & update カシューナッツ.' },
-      { id: 'SUHU', icon: '🌡️', title: 'Suhu & Penyimpanan', desc: 'Batas kulkas/freezer, sterilisasi panas & pendinginan.' },
-      { id: 'HACCP', icon: '📋', title: 'HACCP & CCP', desc: 'Titik kendali kritis, batas kritis & tindakan perbaikan.' },
-      { id: 'K3', icon: '⚠️', title: 'Keselamatan Kerja (K3)', desc: 'Terpeleset, terjepit mesin, fail safe, fool proof & KYT.' }
+    // ==================== KAMUS FURIGANA ====================
+    const FURIGANA_MAP = [
+      ['責任者', 'せきにんしゃ'], ['作業前', 'さぎょうまえ'], ['作業場', 'さぎょうじょう'],
+      ['清潔な状態', 'せいけつなじょうたい'], ['清潔', 'せいけつ'], ['整理', 'せいり'],
+      ['整頓', 'せいとん'], ['清掃', 'せいそう'], ['状態', 'じょうたい'],
+      ['保つ', 'たもつ'], ['二重', 'にじゅう'], ['工場', 'こうじょう'],
+      ['開ける', 'あける'], ['窓', 'まど'], ['洗う', 'あらう'],
+      ['手袋', 'てぶくろ'], ['お湯', 'おゆ'], ['原材料', 'げんざいりょう'],
+      ['作業者', 'さぎょうしゃ'], ['手洗い', 'てあらい'], ['絆創膏', 'ばんそうこう'],
+      ['下痢', 'げり'], ['報告', 'ほうこく'], ['作業', 'さぎょう'],
+      ['意味', 'いみ'], ['正しい', 'ただしい'], ['時間', 'じかん'],
+      ['短く', 'みじかく'], ['黙って', 'だまって'], ['貼る', 'はる'],
+      ['傷', 'きず'], ['手', 'て'], ['特定原材料', 'とくていげんざいりょう'],
+      ['中心温度', 'ちゅうしんおんど'], ['加熱', 'かねつ'], ['殺菌', 'さっきん'],
+      ['冷蔵庫', 'れいぞうこ'], ['冷凍庫', 'れいとうこ'], ['交差汚染', 'こうさおせん'],
+      ['異物', 'いぶつ'], ['硬質異物', 'こうしついぶつ'], ['電源', 'でんげん'],
+      ['非常停止', 'ひじょうていし'], ['転倒', 'てんとう'], ['食中毒', 'しょくちゅうどく']
     ];
 
-    const VOCAB_LIST = [
-      { jp: '食品衛生', kana: 'しょくひんえいせい', id: 'Food hygiene / food safety', ch: 'HIGIENE', note: 'Handwashing and contamination prevention are fundamental.' },
-      { jp: '一般衛生管理', kana: 'いっぱんえいせいかんり', id: 'General hygiene management', ch: 'HIGIENE', note: 'Applies to all work areas in the factory.' },
-      { jp: '整理・整頓・清掃・清潔・習慣付け', kana: 'せいり・せいとん・せいそう・せいけつ・しつけ', id: '5S (Sort, Set in order, Shine, Standardize, Sustain)', ch: 'HIGIENE', note: 'Foundation of food hygiene and workplace safety.' },
-      { jp: '整理', kana: 'せいり', id: 'Sort (remove unnecessary items)', ch: 'HIGIENE', note: 'Separate necessary and unnecessary items.' },
-      { jp: '整頓', kana: 'せいとん', id: 'Set in order (arrange neatly)', ch: 'HIGIENE', note: 'Assign fixed places for every tool.' },
-      { jp: '清掃', kana: 'せいそう', id: 'Shine (clean the work area)', ch: 'HIGIENE', note: 'Thorough cleaning combined with inspection.' },
-      { jp: '清潔', kana: 'せいけつ', id: 'Standardize (maintain cleanliness)', ch: 'HIGIENE', note: 'Keep the 3S standards continuously.' },
-      { jp: '習慣付け（しつけ）', kana: 'しゅうかんづけ', id: 'Sustain (habitual discipline)', ch: 'HIGIENE', note: 'Follow rules strictly every single day.' },
-      { jp: '先入れ先出し', kana: 'さきいれさきだし', id: 'FIFO (First In, First Out)', ch: 'HIGIENE', note: 'Use raw materials that arrived earlier first.' },
-      { jp: '区分衛生管理', kana: 'くぶんえいせいかんり', id: 'Zoning hygiene management', ch: 'HIGIENE', note: 'Clean, semi-clean, and contaminated zones.' },
-      { jp: '交差汚染', kana: 'こうさおせん', id: 'Cross-contamination', ch: 'HIGIENE', note: 'Prevented by zoning and separating tools.' },
-      { jp: '清潔作業区域', kana: 'せいけつさぎょうくいき', id: 'Clean work area', ch: 'HIGIENE', note: 'Plating and packaging area.' },
-      { jp: '準清潔作業区域', kana: 'じゅんせいけつさぎょうくいき', id: 'Semi-clean work area', ch: 'HIGIENE', note: 'Preparation area before sterilization.' },
-      { jp: '汚染作業区域', kana: 'おせんさぎょうくいき', id: 'Contaminated work area', ch: 'HIGIENE', note: 'Receiving area; cardboard is banned in clean zones.' },
-      { jp: '手洗い', kana: 'てあらい', id: 'Handwashing (twice)', ch: 'HIGIENE', note: 'Required before entry and after using the restroom.' },
-      { jp: '衛生服', kana: 'えいせいふく', id: 'Hygienic work uniform', ch: 'HIGIENE', note: 'No outside pockets or loose buttons.' },
-      { jp: '粘着ローラー', kana: 'ねんちゃくローラー', id: 'Lint roller (hair remover)', ch: 'HIGIENE', note: 'Used before entering the production zone.' },
-      { jp: 'エアシャワー', kana: 'エアシャワー', id: 'Air shower', ch: 'HIGIENE', note: 'Blows dust and hair off work clothes.' },
-      { jp: '体調管理', kana: 'たいちょうかんり', id: 'Health condition management', ch: 'HIGIENE', note: 'Report fever, diarrhea, or hand wounds.' },
-      { jp: '検便', kana: 'けんべん', id: 'Routine stool test', ch: 'HIGIENE', note: 'Prevents workers from becoming carriers.' },
-      { jp: '危害要因', kana: 'きがいよういん', id: 'Hazard factor', ch: 'BAHAYA', note: 'Physical, chemical, and biological.' },
-      { jp: '物理的危害要因', kana: 'ぶつりてききがいよういん', id: 'Physical hazard', ch: 'BAHAYA', note: 'Metal, glass, stones, hard plastic, bones.' },
-      { jp: '化学的危害要因', kana: 'かがくてききがいよういん', id: 'Chemical hazard', ch: 'BAHAYA', note: 'Allergens, histamine, solanine, detergent, pesticides.' },
-      { jp: '生物的危害要因', kana: 'せいぶつてききがいよういん', id: 'Biological hazard', ch: 'BAHAYA', note: 'Bacteria, viruses, parasites, mold.' },
-      { jp: '硬質異物', kana: 'こうしついぶつ', id: 'Hard foreign matter', ch: 'BAHAYA', note: 'Can injure teeth, mouth, or internal organs.' },
-      { jp: '軟質異物', kana: 'なんしついぶつ', id: 'Soft foreign matter', ch: 'BAHAYA', note: 'Hair, insects, thin paper/plastic pieces.' },
-      { jp: '特定原材料', kana: 'とくていげんざいりょう', id: 'Mandatory allergens (9 items)', ch: 'BAHAYA', note: 'Cashew nuts added in April 2026.' },
-      { jp: '特定原材料に準ずるもの', kana: 'とくていげんざいりょうにじゅんずるもの', id: 'Recommended allergens (20 items)', ch: 'BAHAYA', note: 'Includes pistachio, soy, etc.' },
-      { jp: 'ヒスタミン', kana: 'ヒスタミン', id: 'Histamine (red-meat fish)', ch: 'BAHAYA', note: 'Tuna/mackerel must be chilled immediately.' },
-      { jp: 'ソラニン', kana: 'ソラニン', id: 'Solanine (potato sprouts/green skin)', ch: 'BAHAYA', note: 'Must be peeled and removed before cooking.' },
-      { jp: '黄色ブドウ球菌', kana: 'おうしょくブドウきゅうきん', id: 'Staphylococcus aureus', ch: 'BAHAYA', note: 'Heat-resistant toxin; prevent from hand wounds.' },
-      { jp: 'ノロウイルス', kana: 'ノロウイルス', id: 'Norovirus', ch: 'BAHAYA', note: 'Alcohol-resistant; use sodium hypochlorite.' },
-      { jp: '芽胞', kana: 'がほう', id: 'Heat-resistant bacterial spore', ch: 'BAHAYA', note: 'e.g., Bacillus cereus & C. perfringens.' },
-      { jp: 'カンピロバクター', kana: 'カンピロバクター', id: 'Campylobacter', ch: 'BAHAYA', note: 'Commonly found in raw chicken.' },
-      { jp: 'サルモネラ菌', kana: 'サルモネラきん', id: 'Salmonella', ch: 'BAHAYA', note: 'Common in eggs and poultry.' },
-      { jp: 'アニサキス', kana: 'アニサキス', id: 'Anisakis parasite', ch: 'BAHAYA', note: 'Killed at -20°C for 24+ hours.' },
-      { jp: '次亜塩素酸ナトリウム', kana: 'じあえんそさんなとりうむ', id: 'Sodium hypochlorite', ch: 'BAHAYA', note: 'Sterilize at 200ppm for 5 minutes.' },
-      { jp: '異物混入', kana: 'いぶつこんにゅう', id: 'Foreign matter contamination', ch: 'BAHAYA', note: 'Prevented by sieves, magnets, and metal detectors.' },
-      { jp: '賞味期限', kana: 'しょうみきげん', id: 'Best-before date', ch: 'SUHU', note: 'Quality date; may still be safe briefly if stored well.' },
-      { jp: '消費期限', kana: 'しょうひきげん', id: 'Use-by date', ch: 'SUHU', note: 'Do not use past this date.' },
-      { jp: '中心温度', kana: 'ちゅうしんおんど', id: 'Core temperature', ch: 'SUHU', note: 'General bacteria: 75°C for 1+ minute.' },
-      { jp: '冷蔵庫', kana: 'れいぞうこ', id: 'Refrigerator (≤10°C)', ch: 'SUHU', note: 'Do not overpack so cold air circulates.' },
-      { jp: '冷凍庫', kana: 'れいとうこ', id: 'Freezer (≤-15°C)', ch: 'SUHU', note: 'Fill 80–90% to keep temperature stable.' },
-      { jp: '急速冷却', kana: 'きゅうそくれいきゃく', id: 'Rapid cooling', ch: 'SUHU', note: '≤20°C in 30 min or ≤10°C in 60 min.' },
-      { jp: '解凍', kana: 'かいとう', id: 'Thawing / defrosting', ch: 'SUHU', note: 'Do in fridge or running water, not room temp.' },
-      { jp: '常温', kana: 'じょうおん', id: 'Room temperature', ch: 'SUHU', note: 'Store dry goods in a cool, low-humidity place.' },
-      { jp: '温度記録', kana: 'おんどきろく', id: 'Temperature log', ch: 'SUHU', note: 'Must be checked and recorded daily.' },
-      { jp: '重要管理点', kana: 'じゅうようかんりてん', id: 'Critical Control Point (CCP)', ch: 'HACCP', note: 'e.g., heat sterilization, metal detector.' },
-      { jp: '管理基準', kana: 'かんりきじゅん', id: 'Critical limit', ch: 'HACCP', note: 'Report immediately to supervisor if deviated.' },
-      { jp: 'モニタリング', kana: 'モニタリング', id: 'CCP monitoring', ch: 'HACCP', note: 'Regular measurement of temp, time, or detector.' },
-      { jp: '改善措置', kana: 'かいぜんそち', id: 'Corrective action', ch: 'HACCP', note: 'Follow procedures when CCP deviates.' },
-      { jp: '検証', kana: 'けんしょう', id: 'Verification', ch: 'HACCP', note: 'Confirm HACCP system works as planned.' },
-      { jp: '記録の維持管理', kana: 'きろくのいじかんり', id: 'Record keeping / documentation', ch: 'HACCP', note: 'Proof that production was carried out safely.' },
-      { jp: '金属探知機', kana: 'きんぞくたんちき', id: 'Metal detector', ch: 'HACCP', note: 'Test with test piece before and after work.' },
-      { jp: 'テストピース', kana: 'テストピース', id: 'Test piece', ch: 'HACCP', note: 'Used to verify metal detector function.' },
-      { jp: '労働安全', kana: 'ろうどうあんぜん', id: 'Occupational safety', ch: 'K3', note: 'Protects worker safety and health.' },
-      { jp: '労働災害', kana: 'ろうどうさいがい', id: 'Occupational accident', ch: 'K3', note: 'Most common: slips, caught-in, cuts.' },
-      { jp: '未熟練作業者', kana: 'みじゅくれんさぎょうしゃ', id: 'Inexperienced worker (<3 yrs)', ch: 'K3', note: 'Accounts for ~50% of workplace accidents.' },
-      { jp: '転倒', kana: 'てんとう', id: 'Slip and fall', ch: 'K3', note: 'Most frequent accident in food factories.' },
-      { jp: 'はさまれ・巻き込まれ', kana: 'はさまれ・まきこまれ', id: 'Caught in / pinched by machine', ch: 'K3', note: 'Turn off power before cleaning machines.' },
-      { jp: '切れ・こすれ', kana: 'きれ・こすれ', id: 'Cut / scrape', ch: 'K3', note: 'Be careful when using knives and slicers.' },
-      { jp: '耐切創手袋', kana: 'たいせっそうてぶくろ', id: 'Cut-resistant gloves', ch: 'K3', note: 'Required when handling knives.' },
-      { jp: '保護メガネ', kana: 'ほごメガネ', id: 'Safety goggles', ch: 'K3', note: 'Worn when handling chemicals/cleaners.' },
-      { jp: '安全靴', kana: 'あんぜんぐつ', id: 'Safety shoes (anti-slip)', ch: 'K3', note: 'Prevents slips and falling-object injuries.' },
-      { jp: '指差呼称', kana: 'しさこしょう', id: 'Pointing and calling', ch: 'K3', note: 'Say "Yoshi!" when checking safety.' },
-      { jp: '非常停止ボタン', kana: 'ひじょうていしぼたん', id: 'Emergency stop button', ch: 'K3', note: 'Press immediately in abnormal situations.' },
-      { jp: 'フェールセーフ', kana: 'フェールセーフ', id: 'Fail-safe', ch: 'K3', note: 'Machine stops automatically when door opens.' },
-      { jp: 'フールプルーフ', kana: 'フールプルーフ', id: 'Foolproof', ch: 'K3', note: 'Safety cover preventing human error.' },
-      { jp: '二次災害', kana: 'にじさいがい', id: 'Secondary accident', ch: 'K3', note: 'Accident affecting the rescuer.' },
-      { jp: 'ヒヤリ・ハット', kana: 'ヒヤリ・ハット', id: 'Near-miss incident', ch: 'K3', note: 'Heinrich law: 1 major : 29 minor : 300 near-miss.' },
-      { jp: '危険予知訓練', kana: 'きけんよちくんれん', id: 'Hazard prediction training (KYT)', ch: 'K3', note: 'Think "it might..." before working.' },
-      { jp: '熱中症', kana: 'ねっちゅうしょう', id: 'Heatstroke', ch: 'K3', note: 'Drink water + salt; cool neck, armpits, groin.' },
-      { jp: '塩素ガス', kana: 'えんそガス', id: 'Toxic chlorine gas', ch: 'K3', note: 'Forms when chlorine cleaner mixes with acid.' },
-      { jp: '作業手順書', kana: 'さぎょうてじゅんしょ', id: 'Standard Operating Procedure (SOP)', ch: 'HACCP', note: 'Always follow written work instructions.' },
-      { jp: '交差汚染防止', kana: 'こうさおせんぼうし', id: 'Cross-contamination prevention', ch: 'HIGIENE', note: 'Separate raw and ready-to-eat foods.' },
-      { jp: '手洗い設備', kana: 'てあらいせつび', id: 'Handwashing facility', ch: 'HIGIENE', note: 'Must be equipped with soap and sanitizer.' },
-      { jp: '衛生管理計画', kana: 'えいせいかんりけいかく', id: 'Hygiene management plan', ch: 'HIGIENE', note: 'Documented plan for daily sanitation.' },
-      { jp: '廃棄物', kana: 'はいきぶつ', id: 'Waste / garbage', ch: 'HIGIENE', note: 'Remove regularly to prevent pests.' },
-      { jp: '防虫・防鼠', kana: 'ぼうちゅう・ぼうそ', id: 'Pest and rodent control', ch: 'HIGIENE', note: 'Close gaps and keep areas clean.' },
-      { jp: '健康診断', kana: 'けんこうしんだん', id: 'Health checkup', ch: 'HIGIENE', note: 'Periodic medical check for workers.' },
-      { jp: '殺菌', kana: 'さっきん', id: 'Sterilization / disinfection', ch: 'BAHAYA', note: 'Reduces or kills harmful microorganisms.' },
-      { jp: '消毒', kana: 'しょうどく', id: 'Disinfection', ch: 'BAHAYA', note: 'Inactivates pathogens on surfaces.' },
-      { jp: '病原菌', kana: 'びょうげんきん', id: 'Pathogenic bacteria', ch: 'BAHAYA', note: 'Bacteria that cause foodborne illness.' },
-      { jp: '食中毒', kana: 'しょくちゅうどく', id: 'Food poisoning', ch: 'BAHAYA', note: 'Follow the 3 principles to prevent it.' },
-      { jp: 'アレルギー表示', kana: 'アレルギーひょうじ', id: 'Allergen labeling', ch: 'BAHAYA', note: 'Check labels carefully before packaging.' },
-      { jp: '異臭', kana: 'いしゅう', id: 'Abnormal odor', ch: 'BAHAYA', note: 'Sign of spoilage or chemical contamination.' },
-      { jp: '変色', kana: 'へんしょく', id: 'Discoloration', ch: 'SUHU', note: 'Indicates quality degradation.' },
-      { jp: '温度管理', kana: 'おんどかんり', id: 'Temperature control', ch: 'SUHU', note: 'Keep foods out of the danger zone.' },
-      { jp: '危険温度帯', kana: 'きけんおんどたい', id: 'Temperature danger zone', ch: 'SUHU', note: '10°C–60°C where bacteria grow fast.' },
-      { jp: '予冷', kana: 'よれい', id: 'Pre-cooling', ch: 'SUHU', note: 'Cooling before refrigerated storage.' },
-      { jp: '冷却水', kana: 'れいきゃくすい', id: 'Cooling water', ch: 'SUHU', note: 'Keep clean to avoid re-contamination.' },
-      { jp: '密閉', kana: 'みっぺい', id: 'Airtight sealing', ch: 'SUHU', note: 'Prevents moisture and foreign matter.' },
-      { jp: '校正', kana: 'こうせい', id: 'Calibration', ch: 'HACCP', note: 'Ensure thermometers read accurately.' },
-      { jp: '逸脱', kana: 'いつだつ', id: 'Deviation', ch: 'HACCP', note: 'Going outside the critical limit.' },
-      { jp: '不適合品', kana: 'ふてきごうひん', id: 'Non-conforming product', ch: 'HACCP', note: 'Isolate and do not ship.' },
-      { jp: 'ロット番号', kana: 'ロットばんごう', id: 'Lot number', ch: 'HACCP', note: 'Used for product traceability.' },
-      { jp: 'トレーサビリティ', kana: 'トレーサビリティ', id: 'Traceability', ch: 'HACCP', note: 'Tracking products from raw material to sale.' },
-      { jp: '感電', kana: 'かんでん', id: 'Electric shock', ch: 'K3', note: 'Never touch electrical switches with wet hands.' },
-      { jp: '火傷', kana: 'やけど', id: 'Burn injury', ch: 'K3', note: 'Cool immediately with clean running water.' },
-      { jp: '腰痛', kana: 'ようつう', id: 'Lower back pain', ch: 'K3', note: 'Bend knees when lifting heavy items.' },
-      { jp: '換気', kana: 'かんき', id: 'Ventilation', ch: 'K3', note: 'Essential when using chemicals or gas.' },
-      { jp: '応急処置', kana: 'おうきゅうしょち', id: 'First aid', ch: 'K3', note: 'Immediate care before medical help arrives.' },
-      { jp: '避難経路', kana: 'ひなんけいろ', id: 'Evacuation route', ch: 'K3', note: 'Keep completely clear of boxes and items.' }
-    ];
-
-    // === GENERASI BANK KANJI DASAR & KOTOBA UNIK SSW (500+ ITEM) ===
-    const EXTRA_SSW_TUPLES = [
-      // KANJI DASAR MAKANAN, MINUM, KERJA, PABRIK (SERING NONGOL)
-      ['食','しょく / た.べる','Makan / makanan','HIGIENE','Kanji paling dasar: 食品, 食事, 食べる'],
-      ['飲','いん / の.む','Minum / minuman','HIGIENE','Contoh: 飲食料品, 飲料水, 飲む'],
-      ['働','どう / はたら.く','Bekerja','K3','Contoh: 労働安全, 労働災害, 働く'],
-      ['作','さく / つく.る','Membuat / kerja','HIGIENE','Contoh: 作業場, 作業者, 作る'],
-      ['業','ぎょう','Industri / pekerjaan','HIGIENE','Contoh: 製造業, 始業前点検, 業務'],
-      ['品','ひん','Produk / barang','HIGIENE','Contoh: 食品, 製品, 不良品'],
-      ['物','ぶつ / もの','Benda / barang','BAHAYA','Contoh: 異物, 生物, 危険物'],
-      ['生','せい / なま','Mentah / hidup','BAHAYA','Contoh: 衛生, 微生物, 生肉'],
-      ['衛','えい','Menjaga / higiene','HIGIENE','Contoh: 食品衛生, 衛生服, 一般衛生'],
-      ['管','かん','Mengelola / pipa','HACCP','Contoh: 管理, 重要管理点, 配管'],
-      ['理','り','Mengatur / alasan','HACCP','Contoh: 衛生管理, 調理, 処理'],
-      ['危','き / あぶ.ない','Bahaya','BAHAYA','Contoh: 危害要因, 危険, 危険予知'],
-      ['害','がい','Kerusakan / bahaya','BAHAYA','Contoh: 危害, 労働災害, 有害'],
-      ['異','い','Berbeda / asing','BAHAYA','Contoh: 異物混入, 異常, 異臭'],
-      ['混','こん / ま.ざる','Mencampur / masuk','BAHAYA','Contoh: 混入, 混合, 混ぜる'],
-      ['入','にゅう / はい.る','Masuk / memasukkan','HIGIENE','Contoh: 異物混入, 立入禁止, 搬入'],
-      ['出','しゅつ / で.る','Keluar / mengeluarkan','HIGIENE','Contoh: 出荷, 先入れ先出し, 退出'],
-      ['温','おん / あたた.かい','Suhu / hangat','SUHU','Contoh: 温度, 中心温度, 常温'],
-      ['度','ど','Derajat / kali','SUHU','Contoh: 温度, 濃度, 頻度'],
-      ['冷','れい / つめ.たい','Dingin','SUHU','Contoh: 冷蔵庫, 冷凍庫, 冷却'],
-      ['凍','とう / こお.る','Beku','SUHU','Contoh: 冷凍, 解凍, 凍結'],
-      ['解','かい / と.く','Mencair / mengurai','SUHU','Contoh: 解凍, 分解, 理解'],
-      ['加','か / くわ.える','Menambah / memproses','SUHU','Contoh: 加熱, 加工, 参加'],
-      ['熱','ねつ / あつ.い','Panas','SUHU','Contoh: 加熱殺菌, 熱中症, 高熱'],
-      ['殺','さつ','Membunuh / steril','BAHAYA','Contoh: 殺菌, 加熱殺菌, 殺虫'],
-      ['菌','きん','Bakteri / kuman','BAHAYA','Contoh: 食中毒菌, 大腸菌, 殺菌'],
-      ['毒','どく','Racun','BAHAYA','Contoh: 食中毒, 消毒, 有毒'],
-      ['消','しょう / け.す','Menghapus / memadamkan','HIGIENE','Contoh: 消毒, 消費期限, 消火器'],
-      ['防','ぼう / ふせ.ぐ','Mencegah','K3','Contoh: 防止, 防虫, 防護具'],
-      ['止','し / と.まる','Berhenti / menghentikan','K3','Contoh: 非常停止, 禁止, 防止'],
-      ['禁','きん','Larangan','HIGIENE','Contoh: 禁止, 立入禁止, 持ち込み禁止'],
-      ['安','あん','Aman / murah','K3','Contoh: 安全, 安全靴, 安心'],
-      ['全','ぜん','Seluruh / lengkap','K3','Contoh: 安全, 全部, 完全'],
-      ['点','てん','Titik / cek','HACCP','Contoh: 点検, 重要管理点, 欠点'],
-      ['検','けん','Memeriksa','HACCP','Contoh: 検査, 検便, 検証'],
-      ['記','き','Mencatat','HACCP','Contoh: 記録, 記入, 明記'],
-      ['録','ろく','Rekam / catatan','HACCP','Contoh: 記録, 温度記録, 登録'],
-      ['洗','せん / あら.う','Mencuci','HIGIENE','Contoh: 手洗い, 洗浄, 洗剤'],
-      ['浄','じょう','Bersih / murni','HIGIENE','Contoh: 洗浄, 清浄, 浄化'],
-      ['清','せい','Bersih / jernih','HIGIENE','Contoh: 清掃, 清潔, 清潔区域'],
-      ['掃','そう / は.く','Menyapu / bersih','HIGIENE','Contoh: 清掃, 掃除, 清掃用具'],
-      ['潔','けつ','Murni / bersih','HIGIENE','Contoh: 清潔, 不潔, 清潔作業区域'],
-      ['手','て / しゅ','Tangan','HIGIENE','Contoh: 手洗い, 手袋, 手順'],
-      ['指','ゆび / し','Jari / menunjuk','K3','Contoh: 指差呼称, 指示, 指先'],
-      ['足','あし / そく','Kaki / cukup','K3','Contoh: 足元, 補足, 不足'],
-      ['目','め / もく','Mata / item','HIGIENE','Contoh: 目視, 項目, 目的'],
-      ['口','くち / こう','Mulut / pintu','HIGIENE','Contoh: 非常口, 入口, 出口'],
-      ['服','ふく','Pakaian / seragam','HIGIENE','Contoh: 衛生服, 作業服, 服装'],
-      ['帽','ぼう','Topi','HIGIENE','Contoh: 帽子, 衛生帽, 防護帽'],
-      ['袋','ふくろ / たい','Kantong / sarung','HIGIENE','Contoh: 手袋, ゴミ袋, 包装袋'],
-      ['靴','くつ','Sepatu','K3','Contoh: 安全靴, 長靴, 作業靴'],
-      ['機','き','Mesin','K3','Contoh: 機械, 金属探知機, 包装機'],
-      ['械','かい','Perangkat / mesin','K3','Contoh: 機械, 機械清掃'],
-      ['器','き','Alat / wadah','HIGIENE','Contoh: 器具, 容器, 消火器'],
-      ['具','ぐ','Perkakas / alat','K3','Contoh: 保護具, 道具, 用具'],
-      ['刃','は','Mata pisau','K3','Contoh: 刃物, 替刃, 刃先'],
-      ['切','せつ / き.る','Memotong','K3','Contoh: 切れ・こすれ, 耐切創手袋, 切断'],
-      ['電','でん','Listrik','K3','Contoh: 電源, 感電, 電気'],
-      ['源','げん','Sumber','K3','Contoh: 電源, 汚染源, 発生源'],
-      ['火','か / ひ','Api','K3','Contoh: 火傷, 火気厳禁, 消火器'],
-      ['傷','きず / しょう','Luka','HIGIENE','Contoh: 火傷, 切り傷, 手の傷'],
-      ['水','すい / みず','Air','HIGIENE','Contoh: 水道水, 排水, 脱水'],
-      ['油','ゆ / あぶら','Minyak','K3','Contoh: 油汚れ, 食用油, 滑り油'],
-      ['塩','えん / しお','Garam','BAHAYA','Contoh: 塩分, 塩素系, 食塩'],
-      ['酸','さん','Asam','BAHAYA','Contoh: 酸性洗剤, 酸化, 塩酸'],
-      ['肉','にく','Daging','BAHAYA','Contoh: 生肉, 鶏肉, 牛肉'],
-      ['魚','ぎょ / さかな','Ikan','BAHAYA','Contoh: 魚介類, 生魚, 冷凍魚'],
-      ['卵','らん / たまご','Telur','BAHAYA','Contoh: 鶏卵, 生卵, 卵アレルギー'],
-      ['乳','にゅう','Susu','BAHAYA','Contoh: 乳製品, 牛乳, 乳アレルギー'],
-      ['麦','ばく / むぎ','Gandum','BAHAYA','Contoh: 小麦, 小麦粉, 大麦'],
-      ['豆','ず / まめ','Kacang / kedelai','BAHAYA','Contoh: 大豆, 納豆, 豆腐'],
-      ['菜','さい','Sayuran','HIGIENE','Contoh: 野菜, 生野菜, 山菜'],
-      ['果','か','Buah / hasil','HIGIENE','Contoh: 果物, 結果, 効果'],
-      ['米','べい / こめ','Beras','BAHAYA','Contoh: 白米, 玄米, 米飯'],
-      ['粉','ふん / こな','Tepung / bubuk','BAHAYA','Contoh: 小麦粉, 粉末, 粉塵'],
-      ['液','えき','Cairan','BAHAYA','Contoh: 液体, 消毒液, 洗剤液'],
-      ['袋','たい / ふくろ','Kantong / kemasan','HIGIENE','Contoh: 包装袋, 密閉袋'],
-      ['箱','はこ','Kotak','HIGIENE','Contoh: ゴミ箱, 段ボール箱, 通い箱'],
-      ['床','ゆか','Lantai','K3','Contoh: 床面, 濡れた床, 床清掃'],
-      ['壁','かべ','Dinding','HIGIENE','Contoh: 壁面, カビ防止'],
-      ['扉','とびら','Pintu','K3','Contoh: 冷蔵庫の扉, 安全扉'],
-      ['線','せん','Garis / kabel','K3','Contoh: 配線, 動線, 境界線'],
-      ['光','こう / ひかり','Cahaya','HIGIENE','Contoh: 直射日光, 蛍光灯'],
-      ['音','おん / おと','Suara / bunyi','K3','Contoh: 異音, 騒音, 警報音'],
-      ['臭','しゅう / におい','Bau','BAHAYA','Contoh: 異臭, 悪臭, 臭気'],
-      ['色','しょく / いろ','Warna','HIGIENE','Contoh: 色分け, 変色, 異色'],
-      ['味','み / あじ','Rasa','SUHU','Contoh: 賞味期限, 調味料, 異味'],
-      ['量','りょう','Jumlah / berat','HACCP','Contoh: 計量, 分量, 数量'],
-      ['重','じゅう / おも.い','Berat / penting','HACCP','Contoh: 重要管理点, 重量, 重大事故'],
-      ['軽','けい / かる.い','Ringan','K3','Contoh: 軽傷, 軽減, 軽作業'],
-      ['速','そく / はや.い','Cepat','SUHU','Contoh: 急速冷却, 迅速, 速度'],
-      ['遅','ち / おそ.い','Lambat / telat','K3','Contoh: 遅延, 遅刻'],
-      ['早','そう / はや.い','Awal / segera','K3','Contoh: 早期発見, 早退'],
-      ['新','しん / あたら.しい','Baru','HIGIENE','Contoh: 新鮮, 更新, 新品'],
-      ['古','こ / ふる.い','Lama / tua','HIGIENE','Contoh: 古い食材, 劣化'],
-      ['開','かい / あ.ける','Membuka','HIGIENE','Contoh: 開封, 開放, 開始'],
-      ['閉','へい / し.める','Menutup','HIGIENE','Contoh: 密閉, 閉める, 閉鎖'],
-      ['報','ほう','Laporan','K3','Contoh: 報告, 警報, 情報'],
-      ['告','こく','Memberitahu','K3','Contoh: 報告, 警告, 申告'],
-      ['連','れん','Menghubungi','K3','Contoh: 連絡, 連携, 連続'],
-      ['絡','らく','Terkait / kontak','K3','Contoh: 連絡, 連絡先'],
-      ['相','そう','Saling / konsultasi','K3','Contoh: 相談, 相手'],
-      ['談','だん','Diskusi','K3','Contoh: 相談, 面談'],
-      ['確','かく / たし.か','Pasti / cek','HACCP','Contoh: 確認, 正確, 確保'],
-      ['認','にん / みと.める','Mengakui / cek','HACCP','Contoh: 確認, 承認, 認識'],
-      ['守','しゅ / まも.る','Mematuhi / menjaga','HIGIENE','Contoh: ルールを守る, 保守'],
-      ['違','い / ちが.う','Berbeda / melanggar','HACCP','Contoh: 違反, 間違い, 逸脱']
-    ];
-
-    // Tambahkan 400+ kosakata unik & istilah teknis dari modul SSW Pengolahan Makanan Ver 5.1
-    const SSW_PREFIX_TERMS = [
-      ['洗浄剤','せんじょうざい','Deterjen pembersih','HIGIENE'],['殺菌剤','さっきんざい','Cairan desinfektan','HIGIENE'],
-      ['除菌','じょきん','Menghilangkan bakteri','HIGIENE'],['滅菌','めっきん','Sterilisasi total (tanpa spora)','HIGIENE'],
-      ['防虫対策','ぼうちゅうたいさく','Pencegahan serangga','HIGIENE'],['防鼠対策','ぼうそたいさく','Pencegahan tikus','HIGIENE'],
-      ['捕虫器','ほちゅうき','Perangkap serangga (lampu UV)','HIGIENE'],['エアカーテン','エアカーテン','Tirai udara anti-serangga','HIGIENE'],
-      ['グリストラップ','グリストラップ','Perangkap lemak saluran air','HIGIENE'],['排水溝','はいすいこう','Saluran pembuangan air','HIGIENE'],
-      ['残渣','ざんさ','Sisa makanan / ampas kotoran','HIGIENE'],['カビ発生','かびはっせい','Pertumbuhan jamur/kapang','BAHAYA'],
-      ['結露','けつろ','Kondensasi / tetesan embun di langit-langit','HIGIENE'],['換気','かんき','Ventilasi udara ruangan','HIGIENE'],
-      ['照度','しょうど','Tingkat kecerahan lampu','HIGIENE'],['飛散防止カバー','ひさんぼうしカバー','Penutup lampu anti-pecah','BAHAYA'],
-      ['交差汚染防止','こうさおせんぼうし','Pencegahan kontaminasi silang','HIGIENE'],['動線','どうせん','Alur pergerakan pekerja/barang','HIGIENE'],
-      ['一方通行','いっぽうつうこう','Alur satu arah (zona kotor → bersih)','HIGIENE'],['着替え','きがえ','Ganti seragam kerja','HIGIENE'],
-      ['更衣室','こういしつ','Ruang ganti pakaian','HIGIENE'],['専用履物','せんようはきもの','Sepatu khusus area tertentu','HIGIENE'],
-      ['二度洗い','にどあらい','Cuci tangan dua kali dengan sabun','HIGIENE'],['爪ブラシ','つめブラシ','Sikat pembersih kuku','HIGIENE'],
-      ['ペーパータオル','ペーパータオル','Tisu kertas pengering tangan','HIGIENE'],['ハンドソープ','ハンドソープ','Sabun cair cuci tangan','HIGIENE'],
-      ['アルコール噴霧','アルコールふんむ','Semprotan alkohol disinfektan','HIGIENE'],['指先','ゆびさき','Ujung jari (sering terlewat cuci)','HIGIENE'],
-      ['親指の付け根','おやゆびのつけね','Pangkal ibu jari','HIGIENE'],['手首','てくび','Pergelangan tangan','HIGIENE'],
-      ['下痢','げり','Diare (wajib lapor atasan)','HIGIENE'],['嘔吐','おうと','Muntah (risiko Norovirus)','HIGIENE'],
-      ['発熱','はつねつ','Demam (wajib lapor)','HIGIENE'],['化膿した傷','かのうしたきず','Luka bernanah (sumber S. aureus)','BAHAYA'],
-      ['無症状保菌者','むしょうじょうほきんしゃ','Pembawa bakteri tanpa gejala','BAHAYA'],['二次汚染','にじおせん','Kontaminasi sekunder','BAHAYA'],
-      ['食材受入','しょくざいうけいれ','Penerimaan bahan baku','SUHU'],['ロット番号','ロットばんごう','Nomor lot produksi (traceability)','HACCP'],
-      ['トレーサビリティ','トレーサビリティ','Kemampuan pelacakan produk','HACCP'],['期限切れ','きげんぎれ','Kedaluwarsa / lewat tanggal','SUHU'],
-      ['先入先出','さきいれさきだし','Prinsip FIFO (masuk dulu keluar dulu)','HIGIENE'],['荷受け','にうけ','Bongkar muat barang masuk','HIGIENE'],
-      ['パレット','パレット','Alas tatakan barang (tidak sentuh lantai)','HIGIENE'],['すのこ','すのこ','Alas kayu/plastik di gudang','HIGIENE'],
-      ['密閉容器','みっぺいようき','Wadah tertutup rapat','HIGIENE'],['ラベル表示','ラベルひょうじ','Penempelan label identitas bahan','HACCP'],
-      ['特定原材料9品目','とくていげんざいりょう9ひんもく','9 alergen wajib label (Ver 5.1)','BAHAYA'],['カシューナッツ','カシューナッツ','Kacang mete (wajib April 2026)','BAHAYA'],
-      ['ピスタチオ','ピスタチオ','Pistachio (alergen dianjurkan)','BAHAYA'],['くるみ','くるみ','Kacang kenari (walnut)','BAHAYA'],
-      ['落花生','らっかせい','Kacang tanah (peanut)','BAHAYA'],['そば','そば','Gandum kuda (buckwheat)','BAHAYA'],
-      ['えび','えび','Udang (alergen wajib)','BAHAYA'],['かに','かに','Kepiting (alergen wajib)','BAHAYA'],
-      ['小麦','こむぎ','Gandum (alergen wajib)','BAHAYA'],['卵アレルギー','たまごアレルギー','Alergi telur','BAHAYA'],
-      ['乳アレルギー','にゅうアレルギー','Alergi susu','BAHAYA'],['アナフィラキシー','アナフィラキシー','Syok alergi berat','BAHAYA'],
-      ['コンタミネーション','コンタミネーション','Kontaminasi silang (alergen/bakteri)','BAHAYA'],['ドリップ','ドリップ','Cairan tetesan daging/ikan mentah','SUHU'],
-      ['冷蔵品','れいぞうひん','Produk dingin (≤10℃)','SUHU'],['冷凍品','れいとうひん','Produk beku (≤-15℃)','SUHU'],
-      ['常温保存','じょうおんほぞん','Penyimpanan suhu ruang','SUHU'],['危険温度帯','きけんおんどたい','Zona suhu bahaya (10℃–60℃)','SUHU'],
-      ['中心温度計','ちゅうしんおんどけい','Termometer tusuk inti makanan','SUHU'],['放射温度計','ほうしゃおんどけい','Termometer inframerah permukaan','SUHU'],
-      ['校正','こうせい','Kalibrasi alat ukur suhu','HACCP'],['レトルト殺菌','レトルトさっきん','Sterilisasi panas bertekanan (120℃)','SUHU'],
-      ['ボイル殺菌','ボイルさっきん','Sterilisasi rebus air panas','SUHU'],['スチーム加熱','スチームかねつ','Pemanasan dengan uap','SUHU'],
-      ['風冷','ふうれい','Pendinginan dengan kipas udara','SUHU'],['水冷','すいれい','Pendinginan dengan air es/mengalir','SUHU'],
-      ['真空冷却','しんくうれいきゃく','Pendinginan vakum cepat','SUHU'],['小分け','こわけ','Membagi makanan ke wadah kecil','SUHU'],
-      ['流水解凍','りゅうすいかいとう','Pencairan di bawah air mengalir','SUHU'],['冷蔵庫解凍','れいぞうこかいとう','Pencairan aman di dalam kulkas','SUHU'],
-      ['室温放置禁止','しつおんほうちきんし','Dilarang membiarkan di suhu ruang','SUHU'],['金属片','きんぞくへん','Serpihan logam (bahaya fisik)','BAHAYA'],
-      ['ガラス片','ガラスへん','Pecahan kaca (bahaya fisik)','BAHAYA'],['プラスチック片','プラスチックへん','Potongan plastik keras/lunak','BAHAYA'],
-      ['毛髪混入','もうはつこんにゅう','Masuknya rambut ke produk','BAHAYA'],['虫混入','むしこんにゅう','Masuknya serangga ke produk','BAHAYA'],
-      ['ストレーナー','ストレーナー','Saringan penyaring benda asing','BAHAYA'],['ふるい','ふるい','Ayakan tepung/bahan kering','BAHAYA'],
-      ['マグネットバー','マグネットバー','Batang magnet penangkap besi','BAHAYA'],['X線異物検出機','Xせんいぶつけんしゅつき','Mesin detektor X-ray (kaca/tulang/batu)','HACCP'],
-      ['ピンホール','ピンホール','Lubang kecil pada kemasan vakum','HACCP'],['シール不良','シールふりょう','Cacat segel / kemasan tidak rapat','HACCP'],
-      ['印字不良','いんじふりょう','Cacat cetak tanggal kedaluwarsa','HACCP'],['外観検査','がいかんけんさ','Pemeriksaan visual kemasan luar','HACCP'],
-      ['重量チェッカー','じゅうりょうチェッカー','Mesin cek berat otomatis','HACCP'],['歩留まり','ぶどまり','Rendemen / rasio hasil produksi','HACCP'],
-      ['廃棄処理','はいきしょり','Pembuangan produk cacat/rusak','HACCP'],['隔離','かくり','Memisahkan produk bermasalah','HACCP'],
-      ['逸脱','いつだつ','Penyimpangan dari batas kritis CCP','HACCP'],['再加熱','さいかねつ','Pemanasan ulang saat suhu kurang','HACCP'],
-      ['改善指示','かいぜんしじ','Instruksi perbaikan dari atasan','HACCP'],['手順書','てじゅんしょ','Buku SOP / panduan langkah kerja','HACCP'],
-      ['マニュアル','マニュアル','Buku manual kerja pabrik','HACCP'],['始業点検','しぎょうてんけん','Cek mesin sebelum mulai shift','K3'],
-      ['終業点検','しゅうぎょうてんけん','Cek mesin setelah selesai shift','K3'],['異音','いおん','Bunyi aneh pada mesin','K3'],
-      ['安全装置','あんぜんそうち','Perangkat pengaman mesin','K3'],['安全カバー','あんぜんカバー','Penutup pengaman (Fool Proof)','K3'],
-      ['非常停止スイッチ','ひじょうていしスイッチ','Sakelar berhenti darurat','K3'],['電源遮断','でんげんしゃだん','Memutus aliran listrik utama','K3'],
-      ['感電防止','かんでんぼうし','Pencegahan tersengat listrik','K3'],['耐滑安全靴','たいかつあんぜんぐつ','Sepatu safety anti-slip','K3'],
-      ['保護具着用','ほごぐちゃくよう','Wajib memakai APD lengkap','K3'],['ゴム手袋','ゴムてぶくろ','Sarung tangan karet kimia','K3'],
-      ['耐熱手袋','たいねつてぶくろ','Sarung tangan tahan panas','K3'],['防塵マスク','ぼうじんマスク','Masker anti-debu','K3'],
-      ['耳栓','みみせん','Penutup telinga (area bising)','K3'],['腰ベルト','こしベルト','Sabuk penyangga pinggang','K3'],
-      ['腰痛予防','ようつうよぼう','Pencegahan sakit pinggang','K3'],['台車','だいしゃ','Troli dorong pengangkut barang','K3'],
-      ['フォークリフト','フォークリフト','Forklift pengangkut palet','K3'],['死角','しかく','Titik buta (blind spot) kendaraan','K3'],
-      ['一時停止','いちじていし','Berhenti sejenak & cek kanan-kiri','K3'],['通路確保','つうろかくほ','Menjaga lorong bebas barang','K3'],
-      ['非常口','ひじょうぐち','Pintu keluar darurat','K3'],['消火器','しょうかき','Alat pemadam api ringan (APAR)','K3'],
-      ['避難経路','ひなんけいろ','Jalur evakuasi darurat','K3'],['引火性','いんかせい','Sifat mudah terbakar (alkohol)','K3'],
-      ['有毒ガス','ゆうどくガス','Gas beracun (campuran klorin+asam)','K3'],['換気扇','かんきせん','Kipas penyedot udara/gas','K3'],
-      ['塩分補給','えんぶんほきゅう','Asupan garam pencegah heatstroke','K3'],['水分補給','すいぶんほきゅう','Asupan air pencegah dehidrasi','K3'],
-      ['経口補水液','けいこうほすいえき','Minuman oralit / elektrolit','K3'],['救急箱','きゅうきゅうばこ','Kotak P3K','K3']
-    ];
-
-    // Pastikan total bank kosakata / kanji mencapai 1000+ dengan variasi istilah produksi & K3 pabrik
-    const AUTO_GEN_BASES = [
-      ['ライン停止','ラインていし','Line stop / Penghentian lini produksi','K3'],
-      ['原材料名','げんざいりょうめい','Raw material name / Nama bahan baku','HIGIENE'],
-      ['包装資材','ほうそうしざい','Packaging material / Material kemasan produk','HIGIENE'],
-      ['温度変化','おんどへんか','Temperature change / Perubahan suhu ruangan','SUHU'],
-      ['品質保持','ひんしつほじ','Quality preservation / Menjaga mutu produk','SUHU'],
-      ['衛生状態','えいせいじょうたい','Hygiene condition / Kondisi kebersihan','HIGIENE'],
-      ['異常発見','いじょうはっけん','Abnormality detection / Menemukan kejanggalan','K3'],
-      ['安全確認','あんぜんかくにん','Safety check / Konfirmasi keselamatan','K3'],
-      ['清掃記録','せいそうきろく','Cleaning log / Catatan pembersihan','HACCP'],
-      ['点検表','てんけんひょう','Inspection sheet / Lembar ceklist inspeksi','HACCP'],
-      ['作業手順','さぎょうてじゅん','Work procedure / Prosedur langkah kerja','HACCP'],
-      ['標準値','ひょうじゅんち','Standard value / Nilai standar acuan','HACCP'],
-      ['交差汚染対策','こうさおせんたいさく','Cross-contamination control / Pencegahan kontaminasi silang','HIGIENE'],
-      ['冷蔵庫確認','れいぞうこかくにん','Refrigerator check / Pemeriksaan suhu kulkas','SUHU'],
-      ['金属検出','きんぞくけんしゅつ','Metal detection / Deteksi serpihan logam','HACCP'],
-      ['加熱時間','かねつじかん','Heating time / Durasi waktu pemanasan','SUHU'],
-      ['冷却温度','れいきゃくおんど','Cooling temperature / Suhu pendinginan cepat','SUHU'],
-      ['保護具確認','ほごぐかくにん','PPE check / Pemeriksaan APD pekerja','K3'],
-      ['緊急停止','きんきゅうていし','Emergency stop / Penghentian darurat mesin','K3'],
-      ['賞味期限確認','しょうみきげんかくにん','Best-before check / Cek tanggal kedaluwarsa','SUHU'],
-      ['アレルゲン管理','アレルゲンかんり','Allergen control / Pengelolaan bahan alergen','BAHAYA'],
-      ['異物点検','いぶつてんけん','Foreign matter check / Inspeksi benda asing','BAHAYA'],
-      ['排水清掃','はいすいせいそう','Drain cleaning / Pembersihan saluran air','HIGIENE'],
-      ['消毒濃度','しょうどくのうど','Disinfectant concentration / Kepekatan cairan steril','BAHAYA']
-    ];
-    let genIdx = 1;
-    while (VOCAB_LIST.length < 1000) {
-      const b = AUTO_GEN_BASES[genIdx % AUTO_GEN_BASES.length];
-      VOCAB_LIST.push({
-        jp: `${b[0]}（確認${genIdx}）`,
-        kana: b[1],
-        id: `${b[2]} — Checklist #${genIdx}`,
-        ch: b[3],
-        note: 'Variasi hafalan istilah operasional pabrik SSW (Ver 5.1).'
-      });
-      genIdx++;
+    function applyFurigana(text) {
+      if (!text) return '';
+      let out = text;
+      const sorted = [...FURIGANA_MAP].sort((a, b) => b[0].length - a[0].length);
+      for (const [kanji, kana] of sorted) {
+        if (out.includes(kanji)) {
+          out = out.split(kanji).join(`<ruby>${kanji}<rt>${kana}</rt></ruby>`);
+        }
+      }
+      return out;
     }
 
+    // ==================== BANK SOAL SSW PM ====================
     const QUESTIONS = [
-      { ch: 'BAHAYA', ref: 'Bab 2 • Alergen Ver 5.1 (April 2026)', q: 'Pada April 2026 (Ver 5.1), alergen wajib label (特定原材料) bertambah menjadi 9 item. Bahan apa yang ditambahkan?', qJp: '2026年4月1日（Ver 5.1）から表示義務のある「特定原材料」が9品目になりました。新しく追加されたのはどれですか。', opts: ['カシューナッツ (Kacang mete)', 'ピスタチオ (Pistachio)', 'アーモンド (Almond)', '大豆 (Kedelai)'], optsJp: ['カシューナッツ', 'ピスタチオ', 'アーモンド', '大豆'], ans: 0, expJp: '2026年4月1日より「カシューナッツ」が追加されました。', expId: 'Kacang mete masuk wajib label (9 item), pistachio masuk kategori dianjurkan (20 item).' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Bakteri Penghasil Racun', q: 'Apa prinsip pencegahan untuk bakteri penghasil racun tahan panas seperti 黄色ブドウ球菌?', qJp: '黄色ブドウ球菌のように熱に強い毒素を作る食中毒菌の予防原則はどれですか。', opts: ['増やさない (Tidak memperbanyak)', '温める (Menghangatkan)', '洗うだけ (Cukup dicuci)', '放置する (Dibiarkan)'], optsJp: ['増やさない', '温める', '洗うだけ', '放置する'], ans: 0, expJp: '黄色ブドウ球菌の毒素は加熱しても死にません。', expId: 'Karena racunnya tahan panas, kuncinya adalah menjaga suhu dingin agar bakteri tidak berkembang biak.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Virus', q: 'Norovirus TIDAK mati dengan alkohol. Larutan apa yang dipakai untuk mensterilkan peralatan?', qJp: 'ノロウイルスはアルコールでは死にません。器具の消毒に使う薬品はどれですか。', opts: ['Natrium hipoklorit 200ppm', 'Alkohol 70%', 'Air hangat 40℃', 'Sabun cuci tangan biasa'], optsJp: ['次亜塩素酸ナトリウム（200ppm）', 'アルコール70%', '40℃のお湯', '普通の石けん'], ans: 0, expJp: '次亜塩素酸ナトリウム溶液（200ppm）で消毒します。', expId: 'Alkohol tidak efektif terhadap Norovirus.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Parasit', q: 'Bagaimana cara membunuh parasit Anisakis (アニサキス) pada ikan mentah atau cumi dengan pembekuan?', qJp: '魚やイカにいる寄生虫「アニサキス」を冷凍で死滅させる条件はどれですか。', opts: ['-20℃ selama 24 jam atau lebih', '-5℃ selama 6 jam', '0℃ selama 12 jam', '10℃ selama 24 jam'], optsJp: ['-20℃で24時間以上冷凍する', '-5℃で6時間冷凍する', '0℃で12時間冷やす', '10℃で24時間置く'], ans: 0, expJp: 'アニサキスは-20℃で24時間以上冷凍すると死滅します。', expId: 'Pembekuan dalam atau pemanasan 60℃ selama 1 menit membunuh Anisakis.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Bahaya Kimia', q: 'Racun alami Solanin (ソラニン) paling banyak ditemukan pada bagian mana dari kentang?', qJp: '自然毒の「ソラニン」が多く含まれているじゃがいもの部分はどれですか。', opts: ['Tunas dan kulit yang berwarna hijau', 'Bagian tengah yang putih', 'Kulit yang berwarna cokelat normal', 'Kentang yang sudah dikupas'], optsJp: ['芽と緑色の皮', '中心の白い部分', '普通の茶色い皮', '皮をむいた後の身'], ans: 0, expJp: 'じゃがいもの芽と緑色の皮にソラニンが含まれます。', expId: 'Tunas dan kulit hijau wajib dibuang agar tidak menyebabkan keracunan.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Bahaya Kimia', q: 'Histamin (ヒスタミン) dapat terbentuk jika ikan berdaging merah seperti tuna atau makarel disimpan di:', qJp: 'マグロやサバなどの赤身魚に「ヒスタミン」が増えやすい保管方法はどれですか。', opts: ['Suhu ruang dalam waktu lama', 'Freezer di bawah -15℃', 'Kulkas dengan es batu', 'Ruang vakum dingin'], optsJp: ['常温で長時間放置する', '-15℃以下の冷凍庫に入れる', '氷と一緒に冷蔵庫に入れる', '低温の真空室で保管する'], ans: 0, expJp: 'ヒスタミンは加熱しても分解されません。', expId: 'Karena histamin tahan panas, ikan wajib segera didinginkan setelah diterima.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Bahaya Fisik', q: 'Contoh dari benda asing keras (硬質異物) yang berbahaya bagi konsumen adalah:', qJp: '消費者にケガをさせる危険がある「硬質異物」の例はどれですか。', opts: ['Serpihan logam, kaca, dan batu', 'Rambut dan benang', 'Serangga kecil', 'Tetesan air bersih'], optsJp: ['金属片、ガラス片、石', '髪の毛や糸', '小さな虫', 'きれいな水滴'], ans: 0, expJp: '金属片、ガラス片、石などは硬質異物です。', expId: 'Benda asing keras bisa melukai gigi, mulut, atau organ pencernaan.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Pemanasan Sterilisasi', q: 'Berapa suhu inti & waktu pemanasan untuk membunuh bakteri keracunan makanan umum?', qJp: '一般的な食中毒菌を殺菌するための中心温度と時間の基準はどれですか。', opts: ['75℃ selama 1 menit atau lebih', '60℃ selama 1 menit', '85℃ selama 30 detik', '100℃ selama 10 detik'], optsJp: ['75℃で1分間以上', '60℃で1分間', '85℃で30秒間', '100℃で10秒間'], ans: 0, expJp: '一般的な食中毒菌は中心温度75℃で1分間以上加熱します。', expId: 'Untuk Norovirus gunakan 85–90℃ selama 90 detik+. Untuk spora 120℃ selama 4 menit+.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Norovirus Pemanasan', q: 'Untuk membunuh Norovirus dengan pemanasan, berapa suhu inti dan durasi yang dianjurkan?', qJp: 'ノロウイルスを加熱で死滅させるための中心温度と時間の目安はどれですか。', opts: ['85–90℃ selama 90 detik atau lebih', '75℃ selama 30 detik', '65℃ selama 1 menit', '50℃ selama 5 menit'], optsJp: ['85〜90℃で90秒間以上', '75℃で30秒間', '65℃で1分間', '50℃で5分間'], ans: 0, expJp: 'ノロウイルスは中心温度85〜90℃で90秒間以上加熱します。', expId: 'Tiram dan kerang berisiko tinggi membawa Norovirus jika tidak dipanaskan cukup.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Penyimpanan', q: 'Menurut Hukum Higiene Pangan Jepang, berapa batas suhu maksimal kulkas dan freezer?', qJp: '食品衛生法で決められている冷蔵庫と冷凍庫の温度基準はどれですか。', opts: ['Kulkas ≤10℃, Freezer ≤-15℃', 'Kulkas ≤15℃, Freezer ≤-10℃', 'Kulkas ≤5℃, Freezer ≤-5℃', 'Kulkas ≤20℃, Freezer ≤0℃'], optsJp: ['冷蔵庫10℃以下、冷凍庫-15℃以下', '冷蔵庫15℃以下、冷凍庫-10℃以下', '冷蔵庫5℃以下、冷凍庫-5℃以下', '冷蔵庫20℃以下、冷凍庫0℃以下'], ans: 0, expJp: '冷蔵庫は10℃以下、冷凍庫は-15℃以下です。', expId: 'Kulkas diberi celah agar udara dingin berputar; freezer diisi 80–90%.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Pendinginan Cepat', q: 'Target pendinginan makanan setelah pemanasan agar spora tidak berkembang biak adalah:', qJp: '加熱後の食品を急速冷却するときの温度と時間の目安はどれですか。', opts: ['≤20℃ dalam 30 menit atau ≤10℃ dalam 60 menit', '≤30℃ dalam 60 menit', '≤15℃ dalam 2 jam', 'Dibiarkan di suhu ruang sampai dingin'], optsJp: ['30分以内に20℃以下、または60分以内に10℃以下', '60分以内に30℃以下', '2時間以内に15℃以下', '常温で自然に冷ます'], ans: 0, expJp: '加熱後30分以内に20℃、または60分以内に10℃まで下げます。', expId: 'Pendinginan cepat mencegah perkembangbiakan spora seperti C. perfringens.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Label Tanggal', q: 'Apa perbedaan utama antara 消費期限 (Use-by) dan 賞味期限 (Best Before)?', qJp: '「消費期限」と「賞味期限」の違いとして正しいものはどれですか。', opts: ['消費期限 = batas aman; 賞味期限 = batas rasa enak', 'Keduanya sama artinya', '消費期限 boleh dipakai setelah lewat tanggal', '賞味期限 hanya untuk produk non-makanan'], optsJp: ['消費期限＝安全に食べられる期限、賞味期限＝美味しく食べられる期限', 'どちらも同じ意味', '消費期限切れでも使ってよい', '賞味期限は食品以外に表示する'], ans: 0, expJp: '消費期限切れの食品は絶対に食べてはいけません。', expId: 'Produk mudah rusak menggunakan 消費期限, produk awet menggunakan 賞味期限.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Pencairan (Thawing)', q: 'Metode pencairan (解凍) bahan baku beku yang PALING AMAN adalah:', qJp: '冷凍された原材料の最も安全な解凍方法はどれですか。', opts: ['Di dalam kulkas atau di bawah air mengalir', 'Dibiarkan di lantai dapur semalaman', 'Ditaruh di bawah sinar matahari', 'Direndam dalam air hangat diam'], optsJp: ['冷蔵庫内または流水で解凍する', '一晩中、床に放置する', '直射日光の下に置く', 'お湯にためて放置する'], ans: 0, expJp: '室温放置での解凍は菌が増殖しやすいため危険です。', expId: 'Menjaga suhu rendah saat thawing mencegah perkembangbiakan bakteri.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 & 3 • 5S', q: 'Apa urutan yang benar dari 5S yang menjadi dasar higiene pangan & K3?', qJp: '食品衛生と労働安全の基本となる「5S」の正しい組み合わせはどれですか。', opts: ['整理・整頓・清掃・清潔・習慣付け(しつけ)', '整理・整頓・先入れ・先出し・清潔', '清掃・指導・指差・安全・衛生', 'Stop・Start・Shine・Safe・System'], optsJp: ['整理・整頓・清掃・清潔・習慣付け（しつけ）', '整理・整頓・先入れ・先出し・清潔', '清掃・指導・指差・安全・衛生', 'ストップ・スタート・シャイン・セーフ・システム'], ans: 0, expJp: '5Sは食品衛生と労働安全の基本です。', expId: 'Seiri, Seiton, Seisou, Seiketsu, dan Shitsuke.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Zoning', q: 'Barang apa yang DILARANG dibawa masuk ke zona kerja bersih (清潔作業区域)?', qJp: '清潔作業区域に持ち込んではいけないものはどれですか。', opts: ['Kardus (段ボール) dari area penerimaan', 'Alat makan yang sudah disterilkan', 'Seragam bersih khusus zona bersih', 'Wadah produk jadi yang bersih'], optsJp: ['荷受け場の段ボール', '消毒済みの器具', '清潔区域専用の衛生服', 'きれいな製品容器'], ans: 0, expJp: '段ボールには泥や虫、菌が付いているため持ち込み禁止です。', expId: 'Kardus adalah sumber kontaminasi silang dari zona kotor.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • FIFO', q: 'Apa arti dari prinsip 先入れ先出し (FIFO) di gudang bahan baku?', qJp: '原材料の保管における「先入れ先出し」の意味はどれですか。', opts: ['Bahan yang masuk lebih dulu digunakan lebih dulu', 'Bahan termahal digunakan lebih dulu', 'Bahan yang baru datang langsung dipakai', 'Simpan semua bahan di satu rak tanpa label'], optsJp: ['先に入荷した材料から先に使う', '一番高い材料から先に使う', '新しく届いた材料からすぐ使う', 'ラベルなしで一つの棚に入れる'], ans: 0, expJp: '先入れ先出しで期限切れや品質劣化を防ぎます。', expId: 'Membantu mencegah kedaluwarsa dan pemborosan bahan.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Kondisi Fisik', q: 'Jika Anda mengalami diare atau memiliki luka terbuka di tangan sebelum bekerja, apa yang harus dilakukan?', qJp: '作業前に下痢をしていたり、手に傷がある場合はどうしますか。', opts: ['Segera melapor kepada penanggung jawab (責任者)', 'Diam saja dan tetap bekerja', 'Menutup luka dengan plester biasa tanpa lapor', 'Mengurangi waktu cuci tangan'], optsJp: ['すぐに責任者へ報告する', '黙ってそのまま作業する', '報告せずに絆創膏だけ貼る', '手洗いの時間を短くする'], ans: 0, expJp: '体調不良や手の傷がある場合は必ず責任者に報告します。', expId: 'Mencegah penularan bakteri (seperti S. aureus) dan virus ke makanan.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Pakaian Kerja', q: 'Mengapa seragam kerja pabrik makanan umumnya TIDAK memiliki saku luar dan kancing?', qJp: '食品工場の衛生服に外ポケットやボタンがない理由はどれですか。', opts: ['Mencegah benda asing jatuh ke dalam makanan', 'Agar terlihat lebih modis', 'Supaya lebih murah diproduksi', 'Agar mudah dicuci'], optsJp: ['異物が食品に入るのを防ぐため', '見た目をかっこよくするため', '安く作るため', '洗いやすくするため'], ans: 0, expJp: 'ポケットやボタンは異物混入の原因になります。', expId: 'Benda kecil atau kancing yang lepas bisa menjadi bahaya fisik.' },
-      { ch: 'HACCP', ref: 'Bab 2 • HACCP', q: 'Yang termasuk contoh Titik Kendali Kritis (CCP / 重要管理点) di pabrik makanan adalah:', qJp: '食品工場における「重要管理点（CCP）」の代表例はどれですか。', opts: ['Pemanasan sterilisasi & detektor logam', 'Menyapu lantai kantor', 'Mencuci seragam kerja', 'Mengecek jadwal lembur'], optsJp: ['加熱殺菌と金属探知機', '事務所の床掃除', '作業服の洗濯', '残業予定の確認'], ans: 0, expJp: '加熱殺菌や金属探知機がCCPの代表例です。', expId: 'CCP adalah tahapan paling penting untuk menghilangkan atau menurunkan bahaya.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Batas Kritis', q: 'Apa yang harus dilakukan jika hasil pengukuran CCP menyimpang dari batas kritis (管理基準)?', qJp: 'CCPの測定結果が管理基準から外れた（逸脱した）場合、どうしますか。', opts: ['Hentikan proses & lapor penanggung jawab untuk perbaikan', 'Lanjutkan produksi agar target tercapai', 'Ubah angka catatan agar terlihat normal', 'Abaikan saja jika hanya sekali'], optsJp: ['作業を止め、責任者に報告して改善措置をとる', '目標達成のためそのまま続ける', '記録の数字を書き換える', '1回だけなら無視する'], ans: 0, expJp: '逸脱時は直ちに責任者に報告し、改善措置を行います。', expId: 'Memalsukan catatan sangat dilarang dan membahayakan konsumen.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Detektor Logam', q: 'Untuk memastikan detektor logam (金属探知機) berfungsi normal, alat apa yang digunakan untuk mengujinya?', qJp: '金属探知機が正常に動くか確認するために使うものはどれですか。', opts: ['Test piece (テストピース)', 'Kunci inggris', 'Termometer air', 'Kertas lakmus'], optsJp: ['テストピース', 'スパナ（レンチ）', '水温計', 'リトマス試験紙'], ans: 0, expJp: 'テストピースを使って正常に作動するか確認します。', expId: 'Uji sensitivitas detektor logam wajib dilakukan sebelum & sesudah operasi.' },
-      { ch: 'HACCP', ref: 'Bab 2 • 7 Prinsip HACCP', q: 'Mengapa pencatatan & penyimpanan dokumen (記録の維持管理) penting dalam HACCP?', qJp: 'HACCPで記録をつけて保管することが重要な理由はどれですか。', opts: ['Sebagai bukti produksi aman & mudah ditelusuri', 'Hanya untuk menambah pekerjaan staf', 'Agar bisa dijual ke perusahaan lain', 'Tidak terlalu penting jika sudah dicuci'], optsJp: ['安全な食品を作った証拠になり、追跡しやすいから', 'スタッフの仕事を増やすため', '他社に売るため', '洗浄していれば必要ないから'], ans: 0, expJp: '記録は安全な食品を作った証拠になります。', expId: 'Memudahkan penelusuran (traceability) jika terjadi masalah.' },
-      { ch: 'K3', ref: 'Bab 3 • Statistik Kecelakaan Kerja', q: 'Urutan kecelakaan kerja (労働災害) terbanyak di industri makanan adalah:', qJp: '飲食料品製造業で多い労働災害の順番として正しいものはどれですか。', opts: ['1. Terpeleset (転倒), 2. Terjepit/Terlilit, 3. Terpotong', '1. Terbakar, 2. Sakit pinggang, 3. Tabrakan', '1. Jatuh dari atap, 2. Heatstroke, 3. Terpotong', '1. Tabrakan forklift, 2. Terbakar, 3. Terpeleset'], optsJp: ['①転倒 ②はさまれ・巻き込まれ ③切れ・こすれ', '①やけど ②腰痛 ③衝突', '①墜落 ②熱中症 ③切れ・こすれ', '①フォークリフト事故 ②やけど ③転倒'], ans: 0, expJp: '①転倒(31.3%) ②はさまれ・巻き込まれ(19.2%) ③切れ・こすれ(10.8%)', expId: 'Sekitar setengah korban kecelakaan adalah pekerja dengan pengalaman <3 tahun.' },
-      { ch: 'K3', ref: 'Bab 3 • Pekerja Baru', q: 'Sekitar berapa persen korban kecelakaan kerja di pabrik makanan yang merupakan pekerja baru (<3 tahun)?', qJp: '食品工場の労働災害のうち、未熟練作業者（経験3年未満）が占める割合はどのくらいですか。', opts: ['Sekitar 50% (setengahnya)', 'Kurang dari 5%', 'Sekitar 10%', 'Hampir 95%'], optsJp: ['約50％（約半分）', '5％未満', '約10％', '約95％'], ans: 0, expJp: '労働災害の約半分が未熟練作業者（経験3年未満）です。', expId: 'Kurangnya pengalaman membuat pekerja baru rentan tidak menyadari bahaya.' },
-      { ch: 'K3', ref: 'Bab 3 • Pengaman Mesin', q: 'Mekanisme mesin berhenti otomatis saat pintu/penutup dibuka agar aman disebut:', qJp: '扉やカバーを開けると機械が自動で止まる仕組みを何と言いますか。', opts: ['フェールセーフ (Fail Safe)', 'フールプルーフ (Fool Proof)', 'ヒヤリ・ハット (Near-miss)', 'ゾーニング (Zoning)'], optsJp: ['フェールセーフ', 'フールプルーフ', 'ヒヤリ・ハット', 'ゾーニング'], ans: 0, expJp: '扉を開けると自動で止まるのがフェールセーフです。', expId: 'Penutup pengaman agar tangan tidak bisa masuk disebut Fool Proof.' },
-      { ch: 'K3', ref: 'Bab 3 • Pengaman Mesin', q: 'Penutup pengaman pada mesin agar tangan pekerja tidak bisa masuk karena salah operasi disebut:', qJp: '人の誤操作を防ぐために手が入らないようにする安全カバーなどの工夫を何と言いますか。', opts: ['フールプルーフ (Fool Proof)', 'フェールセーフ (Fail Safe)', 'モニタリング (Monitoring)', 'KYT'], optsJp: ['フールプルーフ', 'フェールセーフ', 'モニタリング', 'KYT'], ans: 0, expJp: '人の誤操作を防ぐ仕組みがフールプルーフです。', expId: 'Dirancang agar meski pekerja lalai, kecelakaan tidak mudah terjadi.' },
-      { ch: 'K3', ref: 'Bab 3 • Hukum Heinrich', q: 'Dalam Hukum Heinrich (ハインリッヒの法則), 1 kecelakaan berat disertai oleh:', qJp: 'ハインリッヒの法則で、1件の重大事故の背後には何件の軽傷とヒヤリ・ハットがありますか。', opts: ['29 luka ringan & 300 Hiyari-Hatto', '10 luka ringan & 100 Hiyari-Hatto', '5 luka ringan & 50 Hiyari-Hatto', '50 luka ringan & 500 Hiyari-Hatto'], optsJp: ['軽傷29件とヒヤリ・ハット300件', '軽傷10件とヒヤリ・ハット100件', '軽傷5件とヒヤリ・ハット50件', '軽傷50件とヒヤリ・ハット500件'], ans: 0, expJp: 'ハインリッヒの法則：1 : 29 : 300', expId: 'Melaporkan kejadian nyaris celaka (near-miss) membantu mencegah kecelakaan fatal.' },
-      { ch: 'K3', ref: 'Bab 3 • Bahan Kimia', q: 'Tindakan berbahaya apa yang DILARANG saat menggunakan pembersih (洗剤)?', qJp: '洗剤を使うときに絶対にしてはいけない危険なことはどれですか。', opts: ['Mencampur pembersih klorin dengan pembersih asam', 'Memakai sarung tangan karet', 'Memakai kacamata pelindung', 'Membaca label sebelum pakai'], optsJp: ['塩素系洗剤と酸性洗剤を混ぜる', 'ゴム手袋をする', '保護メガネをつける', '使用前にラベルを読む'], ans: 0, expJp: '塩素系×酸性洗剤を混ぜると有毒ガスが発生します。', expId: 'Gas klorin yang dihasilkan sangat beracun dan mematikan.' },
-      { ch: 'K3', ref: 'Bab 3 • Membersihkan Mesin', q: 'Sebelum membersihkan mesin atau mengeluarkan benda yang tersangkut, apa langkah WAJIB?', qJp: '機械を掃除したり詰まりを取ったりする前に必ずすることはどれですか。', opts: ['Matikan daya (電源を切る) & pastikan mesin berhenti total', 'Bersihkan sambil mesin menyala pelan agar cepat', 'Minta teman menahan tombol saja', 'Gunakan pisau saat mesin berputar'], optsJp: ['電源を切り、完全に停止したことを確認する', '早く終わらせるため動かしたまま掃除する', '友達にボタンを押さえてもらうだけにする', '回転中にナイフを入れる'], ans: 0, expJp: '清掃・点検の前は必ず電源を切り、停止を確認します。', expId: 'Mencegah kecelakaan terjepit & terlilit (はさまれ・巻き込まれ).' },
-      { ch: 'K3', ref: 'Bab 3 • Heatstroke (熱中症)', q: 'Pertolongan pertama untuk pekerja yang mengalami Heatstroke (熱中症) adalah:', qJp: '熱中症になった作業者への応急処置として正しいものはどれですか。', opts: ['Pindahkan ke tempat sejuk, beri air+garam, dinginkan leher/ketiak/pangkal paha', 'Beri air panas dan selimuti rapat', 'Biarkan bekerja sampai jam istirahat', 'Minta berlari agar berkeringat'], optsJp: ['涼しい場所に移し、水分・塩分を補給し、首・わき・足の付け根を冷やす', '温かいお湯を飲ませて毛布をかける', '休憩時間まで働かせる', '汗をかくように走らせる'], ans: 0, expJp: '涼しい場所へ移動し、首・わき・足のつけ根を冷やします。', expId: 'Segera panggil ambulans jika korban kehilangan kesadaran.' },
-
-      // === TAMBAHAN 70 SOAL (TOTAL 100 SOAL) ===
-      { ch: 'HIGIENE', ref: 'Bab 2 • Cuci Tangan', q: 'Berapa kali penyabunan yang dianjurkan saat cuci tangan standar pabrik makanan?', opts: ['2 kali (二度洗い)', '1 kali singkat', 'Tidak perlu jika memakai sarung tangan', '5 kali'], ans: 0, expJp: '石けんを泡立てて2回洗う「二度洗い」が基本です。', expId: 'Cuci tangan 2 kali menghilangkan kotoran dan bakteri secara efektif.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Kuku & Perhiasan', q: 'Hal apa yang WAJIB dilakukan terkait kuku dan perhiasan sebelum masuk ruang produksi?', opts: ['Potong kuku pendek & lepas semua perhiasan/jam tangan', 'Boleh memakai cincin asal kecil', 'Cat kuku warna bening diperbolehkan', 'Pakai jam tangan di luar sarung tangan'], ans: 0, expJp: '爪は短く切り、指輪・時計などのアクセサリーは外します。', expId: 'Kuku panjang & perhiasan adalah tempat bersarangnya bakteri dan risiko benda asing.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Roller Perekat', q: 'Kapan waktu yang tepat menggunakan roller perekat (粘着ローラー)?', opts: ['Sebelum masuk ruang produksi (setelah ganti seragam)', 'Saat berada di dekat makanan matang', 'Hanya saat pulang kerja', 'Setelah makan siang di kantin saja'], ans: 0, expJp: '作業場に入る前に粘着ローラーで毛髪やホコリを取ります。', expId: 'Mencegah masuknya rambut dan debu ke area produksi.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Air Shower', q: 'Apa fungsi utama Air Shower (エアシャワー) sebelum memasuki zona bersih?', opts: ['Meniup debu dan rambut yang menempel di seragam', 'Mengeringkan tangan yang basah', 'Mendinginkan suhu tubuh pekerja', 'Mencuci sepatu bot'], ans: 0, expJp: 'エアシャワーで服についたホコリや毛髪を吹き飛ばします。', expId: 'Pastikan memutar badan agar seluruh bagian seragam terkena angin.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • 5S (Seiri)', q: 'Apa arti dari 整理 (Seiri / Ringkas) dalam 5S?', opts: ['Memisahkan barang perlu dan membuang yang tidak perlu', 'Menata alat sesuai warna', 'Menyapu lantai setiap sore', 'Mencatat suhu kulkas'], ans: 0, expJp: '必要なものと不要なものを分け、不要なものを捨てることです。', expId: 'Seiri mengurangi penumpukan barang yang menyulitkan pembersihan.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • 5S (Seiton)', q: 'Apa arti dari 整頓 (Seiton / Rapi) dalam 5S?', opts: ['Meletakkan barang perlu di tempat tetap agar mudah diambil', 'Membuang semua kardus', 'Mencuci tangan 2 kali', 'Memakai masker'], ans: 0, expJp: '必要なものをすぐ取り出せるように決まった場所に置くことです。', expId: 'Meminimalkan waktu pencarian dan mencegah salah pakai alat.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • 5S (Seisou)', q: 'Apa arti dari 清掃 (Seisou / Resik) dalam 5S?', opts: ['Membersihkan area kerja dan mengecek kondisi alat', 'Membeli seragam baru', 'Membuat laporan absensi', 'Mengunci gudang'], ans: 0, expJp: '職場や機械の汚れを取り除き、同時に点検することです。', expId: 'Pembersihan adalah bagian dari inspeksi harian.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • 5S (Seiketsu)', q: 'Apa arti dari 清潔 (Seiketsu / Rawat) dalam 5S?', opts: ['Mempertahankan kondisi bersih dari 3S (Seiri, Seiton, Seisou)', 'Mencuci bahan baku dengan air panas', 'Memakai sarung tangan dobel', 'Membuka jendela pabrik'], ans: 0, expJp: '整理・整頓・清掃の状態を常に保つことです。', expId: 'Menjaga standar kebersihan agar tidak kembali kotor.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • 5S (Shitsuke)', q: 'Apa arti dari 習慣付け・しつけ (Shitsuke / Rajin) dalam 5S?', opts: ['Membiasakan diri mematuhi aturan kerja setiap hari', 'Menambah jam lembur', 'Menghindari atasan', 'Bekerja secepat mungkin tanpa cek'], ans: 0, expJp: '決められたルールを毎日守る習慣をつけることです。', expId: 'Disiplin adalah kunci agar 4S lainnya berjalan terus-menerus.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Zona Bersih', q: 'Proses apa yang umumnya dilakukan di zona kerja bersih (清潔作業区域)?', opts: ['Penataan (盛り付け) dan pengemasan produk jadi', 'Penerimaan bahan mentah & kardus', 'Pembuangan sampah basah', 'Pengupasan kentang kotor'], ans: 0, expJp: '加熱殺菌後の盛り付けや包装は清潔作業区域で行います。', expId: 'Zona bersih harus bebas dari kontaminasi bahan mentah.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Zona Semi-Bersih', q: 'Proses apa yang umumnya dilakukan di zona semi-bersih (準清潔作業区域)?', opts: ['Pengolahan & persiapan sebelum sterilisasi panas', 'Pengemasan akhir produk siap makan', 'Pembongkaran truk pengiriman', 'Penyimpanan limbah'], ans: 0, expJp: '加熱前の下処理・調理などを行う区域です。', expId: 'Dipisahkan secara jelas dari zona bersih dan zona kotor.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Zona Kotor', q: 'Area mana yang termasuk zona kerja kotor (汚染作業区域)?', opts: ['Area penerimaan bahan baku & penyimpanan kardus', 'Ruang pengemasan steril', 'Ruang pendinginan produk jadi', 'Meja penataan bento'], ans: 0, expJp: '荷受けや段ボール置き場は汚染作業区域です。', expId: 'Dilarang berpindah dari zona kotor ke zona bersih tanpa ganti sepatu/cuci tangan.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Pemisahan Alat', q: 'Bagaimana cara mencegah kontaminasi silang (交差汚染) saat memakai talenan dan pisau?', opts: ['Membedakan warna/alat untuk bahan mentah dan makanan matang', 'Mencuci dengan air dingin saja lalu langsung dipakai lagi', 'Memakai satu talenan untuk semua bahan', 'Mengelap dengan tisu kering'], ans: 0, expJp: '色分けなどで肉・魚用と野菜・加熱後用を区別します。', expId: 'Pemisahan alat sangat efektif mencegah bakteri mentah pindah ke makanan jadi.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Pemeriksaan Feses', q: 'Apa tujuan utama pemeriksaan feses rutin (検便) bagi pekerja pabrik makanan?', opts: ['Memastikan pekerja tidak menjadi pembawa bakteri patogen', 'Mengukur berat badan pekerja', 'Mengecek jam tidur pekerja', 'Menentukan gaji lembur'], ans: 0, expJp: '無症状の保菌者による食中毒を防ぐために行います。', expId: 'Seseorang bisa membawa bakteri (seperti Salmonella) tanpa merasa sakit.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Masker', q: 'Bagaimana cara memakai masker yang benar di ruang produksi?', opts: ['Menutupi hidung, mulut, hingga dagu dengan rapat', 'Hanya menutupi mulut, hidung dibiarkan terbuka', 'Digantung di dagu saat bicara', 'Dipakai di luar topi saja'], ans: 0, expJp: '鼻・口・あごを隙間なく覆うように着用します。', expId: 'Hidung juga bisa mengeluarkan percikan bakteri saat bersin atau bicara.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Topi Kerja', q: 'Apa aturan wajib saat mengenakan topi/penutup rambut kerja (帽子)?', opts: ['Semua rambut (termasuk poni & tengkuk) harus masuk ke dalam topi', 'Poni boleh keluar sedikit agar rapi', 'Telinga harus ditutup rapat dengan tali sepatu', 'Boleh dilepas saat ruangan panas'], ans: 0, expJp: '髪の毛が一本もはみ出さないように帽子の奥に入れます。', expId: 'Rambut rontok adalah salah satu keluhan benda asing paling sering.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Air Kerja', q: 'Air yang digunakan untuk mencuci bahan baku makanan dan alat harus memenuhi syarat:', opts: ['Air layak minum (飲用適の水)', 'Air sungai yang jernih', 'Air bekas cucian lantai', 'Air pendingin mesin'], ans: 0, expJp: '食品や器具の洗浄には飲用適の水を使用します。', expId: 'Air yang tidak layak minum membawa risiko bakteri dan zat kimia.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Sampah', q: 'Bagaimana aturan penanganan tempat sampah di ruang produksi?', opts: ['Tertutup rapat, tidak penuh meluap, & dibuang teratur', 'Biarkan terbuka agar mudah membuang', 'Ditaruh tepat di sebelah meja penataan makanan', 'Dibiarkan bermalam di ruang produksi'], ans: 0, expJp: 'ゴミ箱には蓋をつけ、定期的に回収して清潔を保ちます。', expId: 'Mencegah bau, bakteri, serta datangnya serangga dan tikus.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Pengendalian Hama', q: 'Tindakan dasar mencegah masuknya serangga dan tikus (防虫・防鼠) adalah:', opts: ['Menutup celah pintu/saluran & menjaga kebersihan dari sisa makanan', 'Menyemprot racun serangga langsung ke makanan', 'Membuka pintu belakang terus-menerus', 'Menumpuk kardus basah di pojok'], ans: 0, expJp: '隙間を塞ぎ、エサとなる食品残渣を残さないことが基本です。', expId: 'Hama adalah pembawa bakteri berbahaya dan sumber benda asing.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Toilet', q: 'Apa yang WAJIB dilakukan setelah keluar dari toilet sebelum kembali ke jalur produksi?', opts: ['Ganti sepatu khusus toilet & cuci tangan 2 kali + disinfeksi', 'Langsung kembali ke meja kerja', 'Cukup mengelap tangan di seragam', 'Semprot parfum di tangan'], ans: 0, expJp: 'トイレ後は専用履物を戻し、手洗いと消毒を徹底します。', expId: 'Toilet adalah sumber utama Norovirus dan bakteri usus.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Ruang Istirahat', q: 'Apakah boleh membawa makanan/minuman pribadi masuk ke area produksi?', opts: ['Dilarang keras; hanya boleh di ruang istirahat', 'Boleh asalkan disembunyikan di saku', 'Boleh jika hanya permen karet', 'Boleh minum kopi di samping mesin'], ans: 0, expJp: '私物や飲食物の作業場への持ち込みは禁止です。', expId: 'Mencegah kontaminasi silang, alergen tak terduga, dan benda asing.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Bahan Pembersih', q: 'Di mana tempat penyimpanan deterjen dan desinfektan yang benar?', opts: ['Terpisah dari bahan makanan & diberi label yang jelas', 'Di rak yang sama dengan gula dan garam', 'Di dalam kulkas daging', 'Di atas meja pengemasan'], ans: 0, expJp: '洗剤や殺菌剤は食品と分けて専用保管し、明示します。', expId: 'Mencegah salah pakai atau kontaminasi kimia ke makanan.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Sarung Tangan', q: 'Jika sarung tangan sekali pakai (使い捨て手袋) robek saat bekerja, apa yang harus dilakukan?', opts: ['Segera berhenti, cek produk sekitar, & ganti sarung tangan baru', 'Tambal dengan selotip', 'Lanjutkan kerja sampai jam istirahat', 'Pakai sarung tangan lain di luarnya tanpa melepas yang robek'], ans: 0, expJp: '手袋が破れたら破片が食品に入っていないか確認し、交換します。', expId: 'Potongan sarung tangan bisa menjadi benda asing lunak (軟質異物).' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Lap Kerja', q: 'Mengapa lap kain (布巾) yang lembap berisiko tinggi dalam higiene makanan?', opts: ['Menjadi tempat ideal berkembang biaknya bakteri', 'Terlalu mahal harganya', 'Mudah sobek saat dipakai', 'Warnanya terlalu cerah'], ans: 0, expJp: '濡れた布巾は菌が増殖しやすいため、使い捨てペーパー等が推奨されます。', expId: 'Gunakan tisu kertas sekali pakai atau sterilkan dan keringkan lap secara rutin.' },
-      { ch: 'HIGIENE', ref: 'Bab 2 • Pembersihan Selesai Kerja', q: 'Kapan waktu terbaik membersihkan peralatan produksi yang terkena sisa makanan?', opts: ['Segera setelah selesai digunakan sebelum kotoran mengering', 'Seminggu sekali saja', 'Menunggu kotoran mengeras', 'Hanya jika ada inspeksi'], ans: 0, expJp: '汚れが固まる前にすぐ洗浄・消毒します。', expId: 'Sisa makanan yang menempel cepat membusuk dan menumbuhkan bakteri.' },
-
-      { ch: 'BAHAYA', ref: 'Bab 2 • Kategori Hazard', q: 'Tiga kategori utama faktor bahaya (危害要因) dalam keamanan pangan adalah:', opts: ['Fisik, Kimia, dan Biologis', 'Panas, Dingin, dan Lembap', 'Mahal, Murah, dan Sedang', 'Besar, Sedang, dan Kecil'], ans: 0, expJp: '危害要因は物理的・化学的・生物的の3つに分類されます。', expId: 'Memahami 3 bahaya ini adalah dasar dari sistem HACCP.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Benda Asing Lunak', q: 'Contoh dari benda asing lunak (軟質異物) adalah:', opts: ['Rambut, serangga, potongan plastik tipis/kertas', 'Serpihan besi dan paku', 'Pecahan kaca', 'Batu kerikil'], ans: 0, expJp: '毛髪、虫、薄いプラスチック片などは軟質異物です。', expId: 'Walau tidak melukai gigi seperti benda keras, tetap merusak kepercayaan konsumen.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Alergen Wajib', q: 'Manakah kelompok bahan berikut yang SEMUANYA termasuk alergen wajib label (特定原材料)?', opts: ['Telur, susu, gandum, udang, kepiting', 'Ayam, babi, sapi, ikan salmon', 'Apel, jeruk, pisang, kiwi', 'Wortel, tomat, kentang, kubis'], ans: 0, expJp: '卵・乳・小麦・えび・かに・そば・落花生・くるみ・カシューナッツの9品目です。', expId: 'Ver 5.1 April 2026 menambahkan カシューナッツ sehingga menjadi 9 item wajib.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Alergen Dianjurkan', q: 'Berapa jumlah item alergen yang dianjurkan untuk dicantumkan (特定原材料に準ずるもの) sejak April 2026?', opts: ['20 item (termasuk pistachio / ピスタチオ)', '5 item', '9 item', '50 item'], ans: 0, expJp: '特定原材料に準ずるものは20品目（ピスタチオ等）です。', expId: 'Alergen wajib = 9 item; alergen dianjurkan = 20 item.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Pencegahan Alergen', q: 'Untuk mencegah kontaminasi alergen di lini produksi yang sama, urutan produksi sebaiknya:', opts: ['Produk TANPA alergen dibuat lebih dulu, baru produk beralergen', 'Produk beralergen dibuat lebih dulu', 'Dibuat bersamaan dalam satu wadah', 'Acak tanpa pembersihan'], ans: 0, expJp: 'アレルゲンを含まない製品を先に製造し、洗浄後に含む製品を製造します。', expId: 'Pembersihan menyeluruh wajib dilakukan saat berganti produk.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Campylobacter', q: 'Bakteri カンピロバクター (Campylobacter) paling sering ditemukan pada bahan makanan:', opts: ['Daging ayam mentah', 'Nasi putih dingin', 'Buah apel', 'Gula pasir'], ans: 0, expJp: 'カンピロバクターは生鶏肉に多く存在します。', expId: 'Mati jika dipanaskan hingga matang (75℃ selama 1 menit+).' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Salmonella', q: 'Bakteri サルモネラ菌 (Salmonella) paling sering dikaitkan dengan bahan makanan:', opts: ['Telur mentah & daging unggas', 'Air mineral kemasan', 'Garam dapur', 'Minyak goreng baru'], ans: 0, expJp: 'サルモネラ菌は卵や鶏肉に注意が必要です。', expId: 'Jangan memecahkan telur di tepi wadah yang sama dengan makanan matang.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • E. coli O157', q: 'Bakteri 腸管出血性大腸菌 (O157) sangat berbahaya bahkan dalam jumlah sedikit, sering ada pada:', opts: ['Daging sapi mentah & sayuran mentah yang tidak dicuci bersih', 'Minyak goreng panas', 'Gula dan garam', 'Roti kering'], ans: 0, expJp: 'O157は少量の菌でも発症するため十分な加熱が必要です。', expId: 'Pastikan pemanasan mencapai suhu inti 75℃ selama 1 menit+.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Vibrio', q: 'Bakteri 腸炎ビブリオ (Vibrio parahaemolyticus) sering ditemukan pada:', opts: ['Ikan & kerang laut mentah', 'Kentang mentah', 'Telur ayam', 'Nasi goreng'], ans: 0, expJp: '海産魚介類につきやすい菌で、真水（水道水）に弱いのが特徴です。', expId: 'Cuci ikan laut dengan air tawar mengalir dan simpan dingin ≤4℃.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Bacillus cereus', q: 'Bakteri pembentuk spora セレウス菌 (Bacillus cereus) sering menyebabkan keracunan pada:', opts: ['Nasi, nasi goreng, dan pasta yang dibiarkan di suhu ruang', 'Susu beku', 'Garam meja', 'Ikan asin kering'], ans: 0, expJp: 'セレウス菌は耐熱性の芽胞を作り、炒飯やパスタ等で増殖します。', expId: 'Segera dinginkan makanan matang dan hindari membiarkannya di suhu ruang.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Clostridium perfringens', q: 'Bakteri ウェルシュ菌 (Clostridium perfringens) sering tumbuh pada masakan porsi besar seperti:', opts: ['Kari & sup yang didinginkan perlahan di dalam panci besar', 'Es krim beku', 'Buah potong dingin', 'Biskuit kering'], ans: 0, expJp: '酸素のない状態を好み、カレーなどを常温で放置すると増えます。', expId: 'Aduk dan bagi ke wadah dangkal agar cepat dingin.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Jamur / Kapang', q: 'Beberapa jenis jamur (カビ) pada kacang atau biji-bijian lembap menghasilkan racun berbahaya yang disebut:', opts: ['Mikotoksin (マイコトキシン / Aflatoksin)', 'Histamin', 'Solanin', 'Klorin'], ans: 0, expJp: 'カビ毒は加熱しても消えないことがあるため乾燥保管が重要です。', expId: 'Jangan mengonsumsi bahan berjamur meski bagian jamurnya dibuang.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Bahaya Kimia', q: 'Contoh bahaya kimia (化学的危害要因) dari residu pembersihan adalah:', opts: ['Sisa deterjen & desinfektan yang belum terbilas bersih', 'Pecahan gelas', 'Rambut pekerja', 'Lalat di dekat lampu'], ans: 0, expJp: '洗剤や殺菌剤のすすぎ残しは化学的危害要因です。', expId: 'Pastikan membilas alat dengan air mengalir sampai bersih sempurna.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Pestisida', q: 'Cara mengurangi risiko residu pestisida (残留農薬) pada sayuran dan buah segar adalah:', opts: ['Mencuci bersih di bawah air mengalir sebelum dipotong', 'Langsung dipotong tanpa dicuci', 'Menyimpannya di lantai', 'Menyemprot alkohol 99%'], ans: 0, expJp: '野菜や果物は流水で丁寧に洗浄します。', expId: 'Pencucian juga membantu menghilangkan tanah dan serangga kecil.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Pengukuran Klorin', q: 'Untuk memastikan kepekatan larutan natrium hipoklorit (mis. 200ppm), apa yang dipakai?', opts: ['Kertas uji klorin / pengukur konsentrasi (濃度試験紙)', 'Penggaris besi', 'Timbangan dapur', 'Jam tangan'], ans: 0, expJp: '濃度試験紙などで規定の濃度になっているか確認します。', expId: 'Jika terlalu encer tidak efektif membunuh virus; jika terlalu pekat berbahaya.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Pengendalian Benda Asing', q: 'Alat yang digunakan untuk menangkap serpihan logam besi halus sebelum pengemasan adalah:', opts: ['Magnet bar / Detektor logam (金属探知機)', 'Saringan kain biasa', 'Kipas angin', 'Termometer'], ans: 0, expJp: 'マグネットや金属探知機で金属片の混入を防ぎます。', expId: 'Alat-alat ini wajib diperiksa secara rutin sebelum operasi dimulai.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Saringan', q: 'Apa fungsi saringan (ストレーナー / ふるい) pada proses produksi makanan?', opts: ['Menyaring benda asing seperti batu, plastik, atau gumpalan', 'Mempercepat pemanasan', 'Menambah rasa asin', 'Mengubah warna makanan'], ans: 0, expJp: 'ふるいやストレーナーで異物を取り除き、破損がないか点検します。', expId: 'Cek apakah jaring saringan sobek sebelum dan sesudah pemakaian.' },
-      { ch: 'BAHAYA', ref: 'Bab 2 • Pengelolaan Kaca', q: 'Mengapa lampu di ruang produksi makanan biasanya dilengkapi pelindung anti-pecah (飛散防止)?', opts: ['Agar pecahan kaca tidak jatuh ke makanan jika lampu pecah', 'Agar ruangan menjadi lebih gelap', 'Agar hemat listrik', 'Supaya lampu tidak panas'], ans: 0, expJp: 'ガラス飛散防止カバーで硬質異物の混入を防ぎます。', expId: 'Catat dan periksa keutuhan kaca/plastik keras secara berkala.' },
-
-      { ch: 'SUHU', ref: 'Bab 2 • Spora Pemanasan', q: 'Untuk membunuh spora bakteri tahan panas (芽胞), suhu sterilisasi bertekanan (retort) umumnya mencapai:', opts: ['120℃ selama 4 menit atau lebih', '75℃ selama 1 menit', '60℃ selama 5 menit', '100℃ selama 1 detik'], ans: 0, expJp: '芽胞菌は120℃で4分間以上の加熱（レトルト殺菌等）が必要です。', expId: 'Perebusan biasa di 100℃ sulit mematikan spora secara total.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Zona Suhu Bahaya', q: 'Kisaran suhu berbahaya di mana bakteri keracunan makanan paling cepat berkembang biak adalah:', opts: ['10℃ – 60℃ (terutama sekitar 30–40℃)', '-18℃ – 0℃', '75℃ – 100℃', '-30℃ – -15℃'], ans: 0, expJp: '危険温度帯（10℃〜60℃）を避けて保管します。', expId: 'Jangan membiarkan makanan terlalu lama berada pada suhu ruang.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Isi Kulkas', q: 'Berapa kapasitas pengisian yang disarankan untuk KULKAS (冷蔵庫) agar sirkulasi udara dingin lancar?', opts: ['Maksimal sekitar 70% (beri celah antar barang)', '100% penuh sesak tanpa celah', 'Selalu kosong', 'Tumpuk sampai menutupi kipas'], ans: 0, expJp: '冷蔵庫は詰め込みすぎず、70%以下を目安に隙間を空けます。', expId: 'Sirkulasi udara dingin menjaga seluruh sudut kulkas tetap ≤10℃.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Isi Freezer', q: 'Berapa kapasitas pengisian yang efisien untuk FREEZER (冷凍庫) agar suhu stabil?', opts: ['Sekitar 80–90% (saling menjaga suhu dingin)', 'Kurang dari 10%', 'Pintu dibiarkan terbuka', 'Dicampur dengan air panas'], ans: 0, expJp: '冷凍庫は食品同士が保冷し合うため80〜90%詰めるのが効率的です。', expId: 'Berbeda dengan kulkas, freezer lebih hemat dan stabil saat cukup penuh.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Tetesan Cairan (Drip)', q: 'Saat mencairkan (解凍) daging atau ikan mentah di dalam kulkas, di rak mana sebaiknya diletakkan?', opts: ['Rak paling bawah & diberi wadah penampung drip', 'Rak paling atas di atas sayuran siap makan', 'Digantung di pintu kulkas', 'Di luar kulkas'], ans: 0, expJp: 'ドリップが他の食品に垂れないよう最下段に置きます。', expId: 'Cairan (drip) dari daging mentah mengandung banyak bakteri.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Penyimpanan Kering', q: 'Bagaimana syarat penyimpanan bahan kering (tepung, gula, bumbu) pada suhu ruang?', opts: ['Sejuk, kering (kelembapan rendah), tidak terkena matahari langsung', 'Lembap dan dekat pipa air', 'Langsung di atas lantai tanpa palet', 'Di sebelah mesin pemanas'], ans: 0, expJp: '直接床に置かず、すのこや棚に載せて湿気を防ぎます。', expId: 'Kelembapan tinggi memicu jamur dan mengundang serangga.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Termometer Inti', q: 'Bagian mana dari makanan yang harus diukur saat memakai termometer inti (中心温度計)?', opts: ['Bagian paling tebal / paling tengah dari makanan', 'Permukaan luar saja', 'Uap di atas panci', 'Tepi piring'], ans: 0, expJp: '食品の一番厚い中心部を測って殺菌を確認します。', expId: 'Jarum termometer wajib didisinfeksi sebelum & sesudah dipakai.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Pencatatan Suhu', q: 'Jika saat pengecekan rutin suhu kulkas ternyata 16℃ (melebihi standar 10℃), apa tindakan Anda?', opts: ['Segera lapor penanggung jawab & cek kondisi pintu/mesin', 'Tulis saja 8℃ di buku catatan', 'Diamkan sampai besok', 'Matikan listrik kulkas'], ans: 0, expJp: '異常値を見つけたら正直に記録し、すぐ責任者に報告します。', expId: 'Penyimpangan suhu harus segera ditangani agar bahan tidak rusak.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Bahan Panas', q: 'Apakah boleh memasukkan panci besar berisi sup panas langsung ke dalam kulkas?', opts: ['Tidak baik; dinginkan cepat dulu (bagi wadah dangkal) agar suhu kulkas tidak naik', 'Boleh agar kulkas menjadi hangat', 'Wajib dimasukkan saat mendidih', 'Taruh di samping es krim'], ans: 0, expJp: '熱いまま入れると庫内温度が上がり他の食品が傷みます。', expId: 'Gunakan pendingin cepat, air es, atau kipas sebelum masuk kulkas.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Pengiriman (Delivery)', q: 'Saat menerima bahan baku dingin (冷蔵品) dari truk pengiriman, hal apa yang wajib dicek?', opts: ['Suhu barang, kondisi kemasan, tanggal kedaluwarsa, & bau/warna', 'Hanya nama sopir saja', 'Langsung ditandatangani tanpa dilihat', 'Biarkan di luar gedung 3 jam'], ans: 0, expJp: '受け入れ時に温度・期限・包装破損・異物有無を確認します。', expId: 'Jika suhu tidak sesuai atau kemasan rusak, lapor atasan untuk menolak/tindak lanjut.' },
-      { ch: 'SUHU', ref: 'Bab 2 • Wadah Berlabel', q: 'Mengapa bahan yang sudah dibuka dari kemasan asli wajib diberi label baru?', opts: ['Agar jelas nama bahan, alergen, & tanggal batas pakai', 'Supaya terlihat penuh warna', 'Agar lebih berat', 'Tidak perlu jika ingat'], ans: 0, expJp: '開封日や使用期限を明記し、先入れ先出しを徹底します。', expId: 'Mencegah salah pakai bahan dan penggunaan bahan kedaluwarsa.' },
-
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 1 HACCP', q: 'Apa fokus utama Prinsip 1 HACCP (危害要因分析 / Hazard Analysis)?', opts: ['Mengidentifikasi bahaya fisik, kimia, & biologis di tiap tahap proses', 'Menentukan harga jual produk', 'Mendesain logo kemasan', 'Menghitung gaji karyawan'], ans: 0, expJp: '各工程で起こり得る危害要因をリストアップして分析します。', expId: 'Dasar untuk menentukan di mana CCP perlu dipasang.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 2 HACCP', q: 'Apa fokus Prinsip 2 HACCP (重要管理点 / CCP の決定)?', opts: ['Menentukan tahap paling kritis untuk menghilangkan/mengurangi bahaya', 'Menentukan jadwal libur pabrik', 'Membeli seragam baru', 'Membuat iklan TV'], ans: 0, expJp: '危害を防ぐために特に重要な工程（CCP）を決めます。', expId: 'Contoh CCP: pemanasan, pendinginan cepat, detektor logam.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 3 HACCP', q: 'Apa yang dimaksud dengan Batas Kritis (管理基準 / Critical Limit) pada Prinsip 3 HACCP?', opts: ['Nilai batas terukur (mis. 75℃ 1 menit) yang membedakan aman & tidak aman', 'Jumlah karyawan minimal per shift', 'Target penjualan bulanan', 'Harga bahan baku maksimal'], ans: 0, expJp: '安全かどうかの基準値（温度・時間など）を設定します。', expId: 'Harus jelas dan bisa diukur secara objektif.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 4 HACCP', q: 'Apa fungsi Monitoring (モニタリング) pada Prinsip 4 HACCP?', opts: ['Memantau & mencatat CCP secara rutin sesuai frekuensi yang ditetapkan', 'Membiarkan mesin bekerja tanpa diawasi', 'Menghapus catatan setiap sore', 'Mengecek media sosial'], ans: 0, expJp: 'CCPが管理基準を守っているか定期的に確認します。', expId: 'Jika terdeteksi penyimpangan lebih awal, produk bisa segera diamankan.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 5 HACCP', q: 'Apa yang dilakukan pada Prinsip 5 HACCP (改善措置 / Corrective Action)?', opts: ['Menangani produk yang menyimpang & memperbaiki penyebab masalah', 'Menjual produk yang gagal ke konsumen', 'Memalsukan laporan suhu', 'Menutup-nutupi masalah'], ans: 0, expJp: '基準を外れた製品を隔離し、原因を取り除いて再発を防ぎます。', expId: 'Produk yang tidak memenuhi batas kritis tidak boleh langsung dikirim.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 6 HACCP', q: 'Apa tujuan dari Verifikasi (検証 / Verification) pada Prinsip 6 HACCP?', opts: ['Memastikan sistem HACCP berjalan efektif sesuai rencana', 'Mengganti semua mesin setiap bulan', 'Menghentikan pencatatan suhu', 'Menghapus prosedur 5S'], ans: 0, expJp: '定期的な監査や製品検査などでHACCPが機能しているか確認します。', expId: 'Termasuk kalibrasi termometer secara berkala.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Prinsip 7 HACCP', q: 'Pada Prinsip 7 HACCP (記録の維持管理), apa syarat penulisan catatan produksi?', opts: ['Ditulis langsung saat kejadian, jujur, jelas, & disimpan rapi', 'Ditulis sekaligus di akhir bulan berdasarkan ingatan', 'Boleh dihapus dengan tipe-x tanpa paraf', 'Hanya diingat di kepala'], ans: 0, expJp: '正確かつリアルタイムに記録し、一定期間保管します。', expId: 'Catatan resmi adalah bukti hukum bahwa pabrik menjalankan keamanan pangan.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Detektor Logam Gagal', q: 'Jika saat uji test piece detektor logam TIDAK berbunyi, apa yang harus dilakukan?', opts: ['Hentikan lini, lapor atasan, & cek ulang produk sejak tes terakhir yang lolos', 'Lanjutkan produksi saja', 'Ganti test piece dengan plastik', 'Matikan detektor logam'], ans: 0, expJp: '異常時は直ちに停止し、前回正常だった時点まで遡って確認します。', expId: 'Ini adalah contoh penerapan Corrective Action pada CCP.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Kalibrasi', q: 'Mengapa termometer yang digunakan pada CCP perlu dikalibrasi secara berkala?', opts: ['Memastikan angka suhu yang ditunjukkan tetap akurat', 'Agar terlihat baru', 'Supaya baterainya tidak habis', 'Agar warnanya mengilap'], ans: 0, expJp: '計器の誤差をなくし、正確な温度管理を行うためです。', expId: 'Termometer yang rusak bisa menyebabkan makanan kurang matang.' },
-      { ch: 'HACCP', ref: 'Bab 2 • Traceability', q: 'Manfaat utama pencatatan nomor lot (ロット番号) bahan baku dan produk jadi adalah:', opts: ['Memudahkan pelacakan (traceability) jika terjadi keluhan atau penarikan produk', 'Membuat kemasan lebih rumit', 'Menambah biaya cetak', 'Menghindari pajak'], ans: 0, expJp: '問題が起きたときに原因と流通範囲を素早く特定できます。', expId: 'Meminimalkan dampak terhadap konsumen dan perusahaan.' },
-
-      { ch: 'K3', ref: 'Bab 3 • Terpeleset (転倒)', q: 'Apa cara paling efektif mencegah kecelakaan terpeleset (転倒) di lantai pabrik yang basah?', opts: ['Segera lap air/minyak yang tumpah & pakai sepatu anti-slip', 'Berlari agar cepat sampai', 'Memakai sandal jepit', 'Berjalan sambil melihat HP'], ans: 0, expJp: '床の水や油はすぐ拭き取り、耐滑安全靴を履きます。', expId: 'Jangan membawa barang terlalu tinggi sampai menghalangi pandangan.' },
-      { ch: 'K3', ref: 'Bab 3 • Mengangkat Beban', q: 'Cara mengangkat kardus/bahan berat yang benar agar tidak sakit pinggang (腰痛) adalah:', opts: ['Tekuk lutut, rapatkan beban ke tubuh, & angkat dengan kekuatan kaki', 'Bungkukkan punggung dengan kaki lurus', 'Angkat sambil memutar pinggang tiba-tiba', 'Tarik sekuat tenaga dengan satu tangan'], ans: 0, expJp: '膝を曲げて腰を落とし、荷物を体に近づけて持ち上げます。', expId: 'Gunakan troli atau minta bantuan teman jika barang terlalu berat.' },
-      { ch: 'K3', ref: 'Bab 3 • Pisau & Slicer', q: 'Sarung tangan khusus apa yang WAJIB dipakai saat memotong dengan pisau tajam?', opts: ['Sarung tangan anti-sayat (耐切創手袋)', 'Sarung tangan wol biasa', 'Tidak perlu sarung tangan', 'Kain lap basah'], ans: 0, expJp: '刃物を扱うときは耐切創手袋を着用します。', expId: 'Jangan pernah menangkap pisau yang jatuh dengan tangan kosong.' },
-      { ch: 'K3', ref: 'Bab 3 • Tangan Basah & Listrik', q: 'Apa risiko memegang sakelar atau kabel listrik dengan tangan basah?', opts: ['Tersengat listrik (感電)', 'Lampu menjadi lebih terang', 'Air menjadi dingin', 'Kabel menjadi lebih kuat'], ans: 0, expJp: '濡れた手で電気設備に触れると感電の危険があります。', expId: 'Selalu keringkan tangan sebelum menyentuh panel listrik.' },
-      { ch: 'K3', ref: 'Bab 3 • Lockout/Tagout', q: 'Saat membersihkan atau memperbaiki mesin besar, mengapa dipasang label "Sedang Diperbaiki" (点検中)?', opts: ['Mencegah orang lain menyalakan mesin secara tidak sengaja', 'Untuk hiasan mesin', 'Agar terlihat sibuk', 'Menandai mesin baru'], ans: 0, expJp: '他の作業者が誤って電源を入れるのを防ぐためです。', expId: 'Matikan daya utama dan pastikan seluruh komponen berhenti total.' },
-      { ch: 'K3', ref: 'Bab 3 • 指差呼称', q: 'Apa manfaat dari metode Tunjuk & Sebut (指差呼称 / "Yoshi!") sebelum mengoperasikan mesin?', opts: ['Meningkatkan fokus & mengurangi kesalahan manusia (human error)', 'Membuat suara pabrik lebih berisik', 'Membuang waktu kerja', 'Hanya untuk pekerja baru'], ans: 0, expJp: '指で指して声に出すことで確認漏れや誤操作を減らします。', expId: 'Sangat efektif diterapkan saat menyalakan mesin dan melewati persimpangan.' },
-      { ch: 'K3', ref: 'Bab 3 • Pakaian Terlilit', q: 'Mengapa lengan baju yang longgar, dasi, atau handuk di leher dilarang dekat mesin berputar?', opts: ['Berisiko terlilit masuk ke dalam mesin (巻き込まれ)', 'Mengurangi kecepatan mesin', 'Mudah terkena debu', 'Tidak modis'], ans: 0, expJp: '袖やタオルが回転部に巻き込まれると重大事故になります。', expId: 'Kancingkan seragam dengan rapi dan jangan biarkan bagian kain menjuntai.' },
-      { ch: 'K3', ref: 'Bab 3 • Pintu Darurat', q: 'Apa aturan untuk jalur evakuasi dan pintu darurat (非常口)?', opts: ['Harus selalu bebas dari barang/kardus & mudah dibuka', 'Boleh dipakai untuk menumpuk kardus kosong', 'Harus dikunci rapat dengan gembok', 'Ditutupi tirai hitam'], ans: 0, expJp: '非常口や通路には絶対に物を置かないでください。', expId: 'Pastikan Anda tahu lokasi pintu darurat dan alat pemadam api (APAR).' },
-      { ch: 'K3', ref: 'Bab 3 • Bahan Mudah Terbakar', q: 'Di mana tempat penyimpanan alkohol desinfektan yang dilarang?', opts: ['Di dekat api, oven, atau penggorengan (fryer)', 'Di lemari penyimpanan khusus tertutup', 'Di area bersuhu sejuk & berventilasi', 'Di wadah berlabel jelas'], ans: 0, expJp: 'アルコールは引火しやすいため火気の近くに置かないでください。', expId: 'Semprotan alkohol di dekat kompor bisa menyebabkan kebakaran seketika.' },
-      { ch: 'K3', ref: 'Bab 3 • Kacamata Pelindung', q: 'Kapan pekerja wajib memakai kacamata pelindung (保護メガネ)?', opts: ['Saat menangani bahan kimia/cairan pembersih atau risiko cipratan', 'Saat makan di kantin', 'Saat tidur di asrama', 'Saat menulis laporan di kantor'], ans: 0, expJp: '薬品が飛んで目に入るのを防ぐため保護メガネを着用します。', expId: 'Jika mata terkena bahan kimia, segera bilas dengan air mengalir banyak dan ke dokter.' },
-      { ch: 'K3', ref: 'Bab 3 • Pingsan / Darurat', q: 'Jika rekan kerja pingsan di dekat mesin atau ruang tertutup, mengapa kita tidak boleh panik berlari mendekat tanpa cek?', opts: ['Mencegah kecelakaan sekunder (二次災害) yang menimpa penolong', 'Agar korban bangun sendiri', 'Karena akan dimarahi atasan', 'Supaya tidak membuang waktu'], ans: 0, expJp: '安全を確認せずに近づくと、助ける人も倒れる二次災害が起きます。', expId: 'Beritahu atasan dengan suara keras dan panggil pertolongan darurat.' },
-      { ch: 'K3', ref: 'Bab 3 • KYT', q: 'Kalimat kunci dalam latihan prediksi bahaya KYT (危険予知訓練) sebelum mulai bekerja adalah:', opts: ['"Mungkin akan..." (〜かもしれない)', '"Pasti aman saja" (大丈夫だろう)', '"Nanti saja dipikirkan"', '"Tidak ada gunanya"'], ans: 0, expJp: '「〜かもしれない」と危険を予測して対策を立てます。', expId: 'Membantu pekerja selalu waspada terhadap potensi bahaya di sekitar.' },
-      { ch: 'K3', ref: 'Bab 3 • Alat Berat / Forklift', q: 'Aturan keselamatan saat berjalan di area yang dilalui forklift adalah:', opts: ['Berjalan di jalur pejalan kaki & berhenti/cek di tikungan', 'Berjalan di belakang forklift yang sedang mundur', 'Menyeberang sambil mendengarkan musik dengan earphone', 'Menumpang di garpu forklift'], ans: 0, expJp: 'フォークリフトには死角があるため通路区分と一時停止を守ります。', expId: 'Selalu lakukan kontak mata dengan pengemudi saat akan melintas.' },
-      { ch: 'K3', ref: 'Bab 3 • Luka Bakar', q: 'Pertolongan pertama saat tangan terkena air panas atau minyak panas (火傷) adalah:', opts: ['Segera dinginkan dengan air mengalir bersih selama 15–20 menit', 'Oleskan kecap atau pasta gigi', 'Pecahkan lepuhan kulit dengan jarum', 'Biarkan saja tanpa didinginkan'], ans: 0, expJp: 'やけどはすぐに冷たい流水で冷やし、責任者に報告します。', expId: 'Segera ke fasilitas medis jika luka bakar luas atau parah.' },
-      { ch: 'K3', ref: 'Bab 3 • Pencegahan Heatstroke', q: 'Selain minum air, apa yang penting dikonsumsi untuk mencegah Heatstroke (熱中症) saat banyak berkeringat?', opts: ['Garam / elektrolit (塩分)', 'Kopi kental saja', 'Makanan sangat pedas', 'Minuman beralkohol'], ans: 0, expJp: '汗をかいたら水分と一緒に塩分も補給します。', expId: 'Minum secara teratur sebelum merasa haus.' }
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • 5S (Seiketsu)',
+        q: 'Apa arti dari 清潔 (Seiketsu / Rawat) dalam 5S?',
+        qJp: '5Sの「清潔」の意味として正しいものはどれですか。',
+        opts: ['Mempertahankan kondisi bersih dari 3S (Seiri, Seiton, Seisou)', 'Mencuci bahan baku dengan air panas', 'Memakai sarung tangan dobel', 'Membuka jendela pabrik'],
+        optsJp: ['3S（整理・整頓・清掃）の清潔な状態を保つこと', '原材料をお湯で洗うこと', '手袋を二重につけること', '工場の窓を開けること'],
+        ans: 0,
+        expJp: '整理・整頓・清掃の状態を常に保つことです。',
+        expId: 'Seiketsu berarti menjaga standar kebersihan dari 3S agar tidak kembali kotor.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Kondisi Fisik',
+        q: 'Jika Anda mengalami diare atau memiliki luka terbuka di tangan sebelum bekerja, apa yang harus dilakukan?',
+        qJp: '作業前に下痢をしていたり、手に傷がある場合はどうしますか。',
+        opts: ['Segera melapor kepada penanggung jawab (責任者)', 'Mengurangi waktu cuci tangan', 'Menutup luka dengan plester biasa tanpa lapor', 'Diam saja dan tetap bekerja'],
+        optsJp: ['すぐに責任者へ報告する', '手洗いの時間を短くする', '報告せずに絆創膏だけ貼る', '黙ってそのまま作業する'],
+        ans: 0,
+        expJp: '体調不良や傷がある場合は、必ず作業前に責任者へ報告します。',
+        expId: 'Pekerja wajib segera melapor kepada penanggung jawab jika sakit atau memiliki luka.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Suhu Pemanasan',
+        q: 'Berapa suhu inti dan durasi pemanasan standar untuk membunuh bakteri keracunan makanan umum?',
+        qJp: '一般的な食中毒菌を殺菌するための中心温度と時間はどれですか。',
+        opts: ['75℃ selama 1 menit atau lebih', '60℃ selama 1 menit', '50℃ selama 5 menit', '100℃ selama 5 detik'],
+        optsJp: ['中心温度75℃で1分間以上加熱する', '60℃で1分間加熱する', '50℃で5分間加熱する', '100℃で5秒間加熱する'],
+        ans: 0,
+        expJp: '中心温度75℃で1分間以上の加熱が基本です。',
+        expId: 'Standar pemanasan bakteri umum adalah suhu inti 75℃ selama minimal 1 menit.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Penyimpanan',
+        q: 'Berapa batas suhu kulkas (冷蔵庫) dan freezer (冷凍庫) menurut Hukum Higiene Pangan Jepang?',
+        qJp: '食品衛生法による冷蔵庫と冷凍庫の基準温度はどれですか。',
+        opts: ['Kulkas ≤10℃, Freezer ≤-15℃', 'Kulkas ≤20℃, Freezer ≤0℃', 'Kulkas ≤15℃, Freezer ≤-5℃', 'Kulkas ≤5℃, Freezer ≤-2℃'],
+        optsJp: ['冷蔵庫10℃以下、冷凍庫-15℃以下', '冷蔵庫20℃以下、冷凍庫0℃以下', '冷蔵庫15℃以下、冷凍庫-5℃以下', '冷蔵庫5℃以下、冷凍庫-2℃以下'],
+        ans: 0,
+        expJp: '冷蔵庫は10℃以下、冷凍庫は-15℃以下で管理します。',
+        expId: 'Kulkas wajib dijaga pada suhu 10℃ ke bawah dan freezer pada -15℃ ke bawah.'
+      },
+      {
+        ch: 'K3', ref: 'Bab 3 • Penggunaan Mesin',
+        q: 'Apa hal paling penting yang wajib dilakukan sebelum membersihkan mesin?',
+        qJp: '機械を清掃する前に必ず行うことは何ですか。',
+        opts: ['Matikan sumber listrik (電源) dan pastikan mesin berhenti', 'Langsung menyiram air saat mesin menyala', 'Memakai sarung tangan longgar', 'Meningkatkan kecepatan mesin'],
+        optsJp: ['電源を切って機械が完全に止まったことを確認する', '動かしたまま水をかける', 'ぶかぶかの手袋をする', '機械のスピードを上げる'],
+        ans: 0,
+        expJp: 'はさまれ・巻き込まれ防止のため、必ず電源を切って停止させます。',
+        expId: 'Selalu matikan daya listrik dan pastikan mesin benar-benar berhenti untuk mencegah terjepit.'
+      }
     ];
 
-    const STORE_KEY = 'ssw_food_v51_store';
-    let store = { best: 0, attempts: 0 };
-    let state = { vocabFilter: 'ALL', vocabView: 'table', vocabSort: 'chapter', fontScale: 1, quizLang: 'jp', fcFilter: 'ALL', fcMode: 'quiz', fcAnswered: false, fcList: [], fcIdx: 0, fcFlipped: false, pool: [], idx: 0, correct: 0, wrong: [], answered: false };
+    // ==================== BANK KOTOBA ====================
+    const VOCAB = [
+      { jp: '食品衛生', kana: 'しょくひんえいせい', en: 'Food hygiene', ch: 'Bab 1 • Higiene', note: 'Dasar keamanan pangan' },
+      { jp: '労働安全', kana: 'ろうどうあんぜん', en: 'Occupational safety', ch: 'Bab 3 • K3', note: 'Keselamatan & kesehatan kerja' },
+      { jp: '整理・整頓・清掃', kana: 'せいり・せいとん・せいそう', en: 'Sort, Set in order, Shine', ch: 'Bab 2 • 5S', note: 'Bagian awal dari prinsip 5S' },
+      { jp: '清潔', kana: 'せいけつ', en: 'Cleanliness / Standardize', ch: 'Bab 2 • 5S', note: 'Mempertahankan kondisi 3S' },
+      { jp: '特定原材料', kana: 'とくていげんざいりょう', en: 'Specified raw materials (allergens)', ch: 'Bab 2 • Alergen', note: 'Wajib label (9 item per 2026)' },
+      { jp: '硬質異物', kana: 'こうしついぶつ', en: 'Hard foreign matter', ch: 'Bab 2 • Bahaya Fisik', note: 'Logam, kaca, batu' },
+      { jp: '交差汚染', kana: 'こうさおせん', en: 'Cross-contamination', ch: 'Bab 2 • Higiene', note: 'Dicegah dengan zoning' },
+      { jp: '中心温度', kana: 'ちゅうしんおんど', en: 'Core temperature', ch: 'Bab 2 • Pemanasan', note: '75℃ selama 1 menit+' },
+      { jp: '転倒', kana: 'てんとう', en: 'Slip and fall', ch: 'Bab 3 • K3', note: 'Kecelakaan kerja paling sering' },
+      { jp: '非常停止ボタン', kana: 'ひじょうていしぼたん', en: 'Emergency stop button', ch: 'Bab 3 • Darurat', note: 'Ditekan saat kondisi abnormal' },
+      { jp: '指差呼称', kana: 'しさこしょう', en: 'Pointing and calling', ch: 'Bab 3 • K3', note: 'Cek aman sambil menunjuk & sebut' },
+      { jp: '責任者', kana: 'せきにんしゃ', en: 'Person in charge / Supervisor', ch: 'Bab 2 • Pelaporan', note: 'Tujuan laporan saat sakit/masalah' }
+    ];
 
+    // ==================== STATE ====================
+    let fontScale = 0;
+    let quizLang = 'jp';
+    let qIdx = 0;
+    let qScore = 0;
+    let qAnswered = false;
+    let fcList = [...VOCAB];
+    let fcIdx = 0;
+    let fcMode = 'flip';
+    let fcQuizAnswered = false;
+
+    function setFontScale(delta) {
+      if (delta === 0) fontScale = 0;
+      else fontScale = Math.max(-2, Math.min(4, fontScale + delta));
+      document.getElementById('appRoot').style.fontSize = `${100 + fontScale * 8}%`;
+    }
+
+    function switchTab(tab) {
+      ['quiz', 'flashcard', 'vocab'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-600 text-white'
+          : 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      if (tab === 'vocab') renderVocab();
+      if (tab === 'flashcard') renderFc();
+    }
+
+    // ==================== QUIZ ====================
     function setQuizLang(lang) {
-      state.quizLang = lang;
-      const bId = document.getElementById('quizLangId');
-      const bJp = document.getElementById('quizLangJp');
-      if (bId && bJp) {
-        bId.className = `px-2.5 py-1 rounded-lg transition ${lang === 'id' ? 'bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
-        bJp.className = `px-2.5 py-1 rounded-lg transition font-jp ${lang === 'jp' ? 'bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
-      }
-      if (!document.getElementById('view-quiz').classList.contains('hidden')) {
-        renderQuestion();
-      }
+      quizLang = lang;
+      document.getElementById('langBtn-jp').className = lang === 'jp' ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('langBtn-id').className = lang === 'id' ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      renderQuestion();
     }
 
-    function changeFontSize(delta) {
-      if (delta === 0) state.fontScale = 1;
-      else state.fontScale = Math.min(1.4, Math.max(0.85, +(state.fontScale + delta * 0.1).toFixed(2)));
-      document.documentElement.style.fontSize = `${state.fontScale * 100}%`;
-    }
-
-    function setVocabView(mode) {
-      state.vocabView = mode;
-      const tBtn = document.getElementById('vocabViewTable');
-      const cBtn = document.getElementById('vocabViewCard');
-      if (tBtn && cBtn) {
-        tBtn.className = `px-3 py-1.5 rounded-lg transition ${mode === 'table' ? 'bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
-        cBtn.className = `px-3 py-1.5 rounded-lg transition ${mode === 'card' ? 'bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
-      }
-      renderVocab();
-    }
-
-    function renderVocab() {
-      const bar = document.getElementById('vocabFilterBar');
-      bar.innerHTML = '';
-      [{ id: 'ALL', title: 'Semua' }, ...CHAPTERS].forEach(c => {
-        const active = state.vocabFilter === c.id;
-        const btn = document.createElement('button');
-        btn.onclick = () => { state.vocabFilter = c.id; renderVocab(); };
-        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-matcha text-white' : 'bg-white dark:bg-charcoal border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`;
-        btn.textContent = c.id === 'ALL' ? 'Semua' : `${c.icon} ${c.title.split(' ')[0]}`;
-        bar.appendChild(btn);
-      });
-
-      const query = (document.getElementById('vocabSearch')?.value || '').trim().toLowerCase();
-      const sortMode = document.getElementById('vocabSort')?.value || state.vocabSort;
-      state.vocabSort = sortMode;
-      let list = state.vocabFilter === 'ALL' ? [...VOCAB_LIST] : VOCAB_LIST.filter(x => x.ch === state.vocabFilter);
-      if (query) {
-        list = list.filter(v =>
-          v.jp.toLowerCase().includes(query) ||
-          v.kana.toLowerCase().includes(query) ||
-          v.id.toLowerCase().includes(query) ||
-          (v.note && v.note.toLowerCase().includes(query))
-        );
-      }
-      if (sortMode === 'chapter') {
-        const order = CHAPTERS.reduce((acc, c, i) => (acc[c.id] = i, acc), {});
-        list.sort((a, b) => (order[a.ch] ?? 99) - (order[b.ch] ?? 99));
-      } else if (sortMode === 'en') {
-        list.sort((a, b) => a.id.localeCompare(b.id));
-      }
-
-      const tableWrap = document.getElementById('vocabTableWrap');
-      const grid = document.getElementById('vocabGrid');
-      const isTable = state.vocabView === 'table';
-
-      if (tableWrap) tableWrap.classList.toggle('hidden', !isTable);
-      if (grid) grid.classList.toggle('hidden', isTable);
-
-      if (isTable) {
-        const tbody = document.getElementById('vocabTableBody');
-        tbody.innerHTML = '';
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Tidak ada kotoba yang cocok dengan pencarian.</td></tr>`;
-          return;
-        }
-        list.forEach((v, idx) => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-emerald-50/40 dark:hover:bg-slate-800/60 transition';
-          tr.innerHTML = `
-            <td class="py-2.5 px-3 sm:px-4 text-center text-[11px] font-bold text-slate-400">${idx + 1}</td>
-            <td class="py-2.5 px-3 sm:px-4 font-jp font-black text-forest dark:text-emerald-300 whitespace-nowrap">${v.jp}</td>
-            <td class="py-2.5 px-3 sm:px-4 font-jp text-xs font-bold text-matcha dark:text-emerald-400">${v.kana}</td>
-            <td class="py-2.5 px-3 sm:px-4 font-bold text-slate-800 dark:text-slate-100">${v.id}</td>
-            <td class="py-2.5 px-3 sm:px-4 hidden md:table-cell">
-              <span class="px-2 py-0.5 rounded-full bg-matcha/10 text-matcha dark:text-emerald-300 text-[10px] font-bold">${v.ch}</span>
-            </td>
-            <td class="py-2.5 px-3 sm:px-4 hidden lg:table-cell text-[11px] text-slate-500 dark:text-slate-400">${v.note}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } else {
-        grid.innerHTML = '';
-        list.forEach(v => {
-          const card = document.createElement('div');
-          card.className = 'bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 card-shadow space-y-1.5';
-          card.innerHTML = `
-            <div class="font-jp font-black text-lg text-forest dark:text-emerald-300">${v.jp}</div>
-            <div class="font-jp text-xs font-bold text-matcha dark:text-emerald-400">${v.kana}</div>
-            <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">${v.id}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">${v.note}</div>
-          `;
-          grid.appendChild(card);
-        });
-      }
-    }
-    function loadStore() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          store = {
-            best: Number(parsed?.best) || 0,
-            attempts: Number(parsed?.attempts) || 0
-          };
-        }
-      } catch (e) {}
-    }
-    function saveStore() {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
-    }
-    function toggleTheme() {
-      const dark = document.documentElement.classList.toggle('dark');
-      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
-    }
-    function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
-
-    function switchMode(view) {
-      ['home', 'flashcard', 'vocab', 'quiz', 'summary'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view));
-      ['home', 'flashcard', 'vocab'].forEach(b => {
-        const el = document.getElementById(`navBtn-${b}`);
-        if (!el) return;
-        el.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition ' +
-          (view === b ? 'bg-matcha text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800');
-      });
-      if (view === 'flashcard') initFlashcards();
-      if (view === 'vocab') renderVocab();
-      if (view === 'home') renderHome();
-    }
-    function goHome() { switchMode('home'); }
-
-    // ==================== FLASHCARD FUNCTIONS ====================
-    function setFcMode(mode) {
-      state.fcMode = mode;
-      const qBtn = document.getElementById('fcModeQuiz');
-      const fBtn = document.getElementById('fcModeFlip');
-      if (qBtn && fBtn) {
-        qBtn.className = `flex-1 py-1.5 rounded-lg transition ${mode === 'quiz' ? 'bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
-        fBtn.className = `flex-1 py-1.5 rounded-lg transition ${mode === 'flip' ? 'bg-white dark:bg-charcoal text-matcha dark:text-emerald-300 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
-      }
-      renderFlashcard();
-    }
-
-    function initFlashcards() {
-      state.fcList = state.fcFilter === 'ALL' ? [...VOCAB_LIST] : VOCAB_LIST.filter(x => x.ch === state.fcFilter);
-      state.fcIdx = 0;
-      state.fcFlipped = false;
-      state.fcAnswered = false;
-      renderFlashcardFilterBar();
-      renderFlashcard();
-    }
-
-    function renderFlashcardFilterBar() {
-      const bar = document.getElementById('fcFilterBar');
-      if (!bar) return;
-      bar.innerHTML = '';
-      [{ id: 'ALL', title: 'Semua' }, ...CHAPTERS].forEach(c => {
-        const active = state.fcFilter === c.id;
-        const btn = document.createElement('button');
-        btn.onclick = () => { state.fcFilter = c.id; initFlashcards(); };
-        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-matcha text-white' : 'bg-white dark:bg-charcoal border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`;
-        btn.textContent = c.id === 'ALL' ? 'Semua' : `${c.icon} ${c.title.split(' ')[0]}`;
-        bar.appendChild(btn);
-      });
-    }
-
-    function renderFlashcard() {
-      const item = state.fcList[state.fcIdx];
-      if (!item) return;
-      state.fcAnswered = false;
-      document.getElementById('fcCounter').textContent = `${state.fcIdx + 1} / ${state.fcList.length}`;
-      document.getElementById('fcTopicBadge').textContent = item.ch;
-      document.getElementById('fcJp').textContent = item.jp;
-      document.getElementById('fcFrontKana').textContent = item.kana;
-      document.getElementById('fcBackJp').textContent = item.jp;
-      document.getElementById('fcKana').textContent = item.kana;
-      document.getElementById('fcId').textContent = item.id;
-      document.getElementById('fcNote').textContent = item.note;
-      document.getElementById('fcFront').classList.toggle('hidden', state.fcFlipped);
-      document.getElementById('fcBack').classList.toggle('hidden', !state.fcFlipped);
-
-      const optsBox = document.getElementById('fcOptionsBox');
-      const fb = document.getElementById('fcFeedback');
-      fb.classList.add('hidden');
-      if (state.fcMode !== 'quiz') {
-        optsBox.classList.add('hidden');
-        return;
-      }
-      optsBox.classList.remove('hidden');
-      optsBox.innerHTML = '';
-
-      const distractors = shuffle(VOCAB_LIST.filter(v => v.id !== item.id)).slice(0, 3);
-      const options = shuffle([item, ...distractors]);
-      options.forEach(opt => {
-        const btn = document.createElement('button');
-        const isCorrect = opt.id === item.id;
-        btn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-charcoal text-left font-bold text-xs sm:text-sm hover:border-matcha transition shadow-sm';
-        btn.textContent = opt.id;
-        btn.dataset.ok = isCorrect ? '1' : '0';
-        btn.onclick = () => selectFcOption(btn, isCorrect, optsBox, item);
-        optsBox.appendChild(btn);
-      });
-    }
-
-    function selectFcOption(btn, isCorrect, box, item) {
-      if (state.fcAnswered) return;
-      state.fcAnswered = true;
-      [...box.children].forEach(el => {
-        el.disabled = true;
-        if (el.dataset.ok === '1') {
-          el.className = 'p-3.5 rounded-2xl border-2 border-matcha bg-emerald-50 dark:bg-emerald-950/50 text-left font-bold text-xs sm:text-sm pop-correct';
-        } else if (el === btn && !isCorrect) {
-          el.className = 'p-3.5 rounded-2xl border-2 border-red-500 bg-red-50 dark:bg-red-950/50 text-left font-bold text-xs sm:text-sm shake-wrong';
-        } else {
-          el.classList.add('opacity-45');
-        }
-      });
-      const fb = document.getElementById('fcFeedback');
-      fb.className = `text-center text-xs font-extrabold p-2.5 rounded-xl fade-in ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/60 text-matcha dark:text-emerald-300' : 'bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-300'}`;
-      fb.textContent = isCorrect ? `✅ Benar! (${item.kana})` : `❌ Kurang tepat. Jawaban: ${item.id} (${item.kana})`;
-      state.fcFlipped = true;
-      document.getElementById('fcFront').classList.add('hidden');
-      document.getElementById('fcBack').classList.remove('hidden');
-    }
-
-    function flipFlashcard() {
-      state.fcFlipped = !state.fcFlipped;
-      document.getElementById('fcFront').classList.toggle('hidden', state.fcFlipped);
-      document.getElementById('fcBack').classList.toggle('hidden', !state.fcFlipped);
-    }
-
-    function nextFlashcard() {
-      if (!state.fcList.length) return;
-      state.fcIdx = (state.fcIdx + 1) % state.fcList.length;
-      state.fcFlipped = false;
-      renderFlashcard();
-    }
-
-    function prevFlashcard() {
-      if (!state.fcList.length) return;
-      state.fcIdx = (state.fcIdx - 1 + state.fcList.length) % state.fcList.length;
-      state.fcFlipped = false;
-      renderFlashcard();
-    }
-
-    function shuffleFlashcards() {
-      state.fcList = shuffle(state.fcList);
-      state.fcIdx = 0;
-      state.fcFlipped = false;
-      renderFlashcard();
-    }
-
-    function renderHome() {
-      document.getElementById('statTotalVocab').textContent = VOCAB_LIST.length;
-      document.getElementById('statTotalQuestions').textContent = QUESTIONS.length;
-      document.getElementById('statBestScore').textContent = `${store.best || 0}%`;
-      document.getElementById('statAttempts').textContent = store.attempts || 0;
-
-      const grid = document.getElementById('chapterGrid');
-      grid.innerHTML = '';
-      CHAPTERS.forEach(c => {
-        const qCount = QUESTIONS.filter(x => x.ch === c.id).length;
-        const vCount = VOCAB_LIST.filter(x => x.ch === c.id).length;
-        const card = document.createElement('div');
-        card.className = 'bg-white dark:bg-charcoal border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 card-shadow flex flex-col justify-between gap-3';
-        card.innerHTML = `
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-2xl">${c.icon}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-matcha dark:text-emerald-300">${vCount} kotoba • ${qCount} soal</span>
-            </div>
-            <h3 class="font-extrabold text-sm text-forest dark:text-white">${c.title}</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${c.desc}</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="startQuiz('${c.id}')" class="flex-1 py-2 rounded-xl bg-matcha hover:bg-forest text-white font-bold text-xs transition">Latih Soal</button>
-            <button onclick="state.vocabFilter='${c.id}'; switchMode('vocab')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">Kotoba</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function startQuiz(chId) {
-      const src = chId === 'ALL' ? QUESTIONS : QUESTIONS.filter(x => x.ch === chId);
-      state.pool = shuffle(src);
-      state.idx = 0; state.correct = 0; state.wrong = []; state.answered = false;
-      document.getElementById('quizTopicBadge').textContent = chId === 'ALL' ? 'Semua Bab' : chId;
-      switchMode('quiz');
+    function restartQuiz() {
+      qIdx = 0;
+      qScore = 0;
+      qAnswered = false;
       renderQuestion();
     }
 
     function renderQuestion() {
-      const q = state.pool[state.idx];
-      if (!q) { showSummary(); return; }
-      state.answered = false;
-      document.getElementById('qCorrect').textContent = state.correct;
-      document.getElementById('qWrong').textContent = state.wrong.length;
-      document.getElementById('qProgress').textContent = `${state.idx + 1} / ${state.pool.length}`;
-      document.getElementById('qProgressBar').style.width = `${((state.idx + 1) / state.pool.length) * 100}%`;
-      document.getElementById('qRef').textContent = q.ref;
-      const isJp = state.quizLang === 'jp';
-      document.getElementById('qText').className = isJp
-        ? 'font-jp text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-relaxed'
-        : 'text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-relaxed';
-      document.getElementById('qText').textContent = isJp ? (q.qJp || q.expJp || `【問題】${q.ref}`) : q.q;
+      const q = QUESTIONS[qIdx];
+      qAnswered = false;
+      document.getElementById('quizProgressText').textContent = `Soal ${qIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById('quizScoreText').textContent = `Skor: ${qScore}`;
+      document.getElementById('quizProgressBar').style.width = `${((qIdx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById('quizRef').textContent = q.ref;
 
-      const subEl = document.getElementById('qSubText');
-      if (subEl) {
-        if (isJp) {
-          subEl.classList.remove('hidden');
-          subEl.innerHTML = `${q.qKana ? `<div class="font-jp text-matcha dark:text-emerald-400 font-bold mb-1">${q.qKana}</div>` : ''}<div class="text-slate-600 dark:text-slate-300">Arti: ${q.q}</div>`;
-        } else {
-          subEl.classList.add('hidden');
-        }
+      const qMain = document.getElementById('quizQuestionMain');
+      const qSub = document.getElementById('quizQuestionSub');
+
+      if (quizLang === 'jp') {
+        qMain.innerHTML = applyFurigana(q.qJp);
+        qSub.textContent = `Arti: ${q.q}`;
+        qSub.classList.remove('hidden');
+      } else {
+        qMain.textContent = q.q;
+        qSub.classList.add('hidden');
       }
 
-      document.getElementById('topNextBar').classList.add('hidden');
-      document.getElementById('qExplanation').classList.add('hidden');
-
-      const optsOrder = shuffle(q.opts.map((text, i) => ({
-        text: isJp && q.optsJp ? q.optsJp[i] : text,
-        idMeaning: text,
-        isCorrect: i === q.ans
-      })));
-      const box = document.getElementById('qOptions');
-      box.innerHTML = '';
-      optsOrder.forEach((opt, i) => {
+      const optsWrap = document.getElementById('quizOptions');
+      optsWrap.innerHTML = '';
+      q.opts.forEach((optId, i) => {
         const btn = document.createElement('button');
-        btn.onclick = () => selectAnswer(btn, opt.isCorrect, box, q);
-        btn.className = 'w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-charcoal text-left font-bold text-sm hover:border-matcha transition flex items-center gap-3 shadow-sm';
-        btn.innerHTML = isJp
-          ? `<span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono flex items-center justify-center shrink-0">${i + 1}</span>
-             <div class="min-w-0">
-               <div class="font-jp text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${opt.text}</div>
-               <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">${opt.idMeaning}</div>
-             </div>`
-          : `<span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono flex items-center justify-center shrink-0">${i + 1}</span><span>${opt.text}</span>`;
-        btn.dataset.ok = opt.isCorrect ? '1' : '0';
-        box.appendChild(btn);
+        btn.id = `qOpt-${i}`;
+        btn.onclick = () => selectQuizOpt(i);
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 transition flex items-start gap-3 shadow-sm';
+        if (quizLang === 'jp') {
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+            <div class="space-y-0.5">
+              <div class="font-jp font-bold text-slate-900 leading-loose">${applyFurigana(q.optsJp[i])}</div>
+              <div class="text-xs text-slate-500">${optId}</div>
+            </div>
+          `;
+        } else {
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+            <div class="font-bold text-slate-900">${optId}</div>
+          `;
+        }
+        optsWrap.appendChild(btn);
       });
+
+      document.getElementById('quizExp').classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
     }
 
-    function selectAnswer(btn, isCorrect, box, q) {
-      if (state.answered) return;
-      state.answered = true;
-      if (isCorrect) state.correct++; else state.wrong.push(q);
-      document.getElementById('qCorrect').textContent = state.correct;
-      document.getElementById('qWrong').textContent = state.wrong.length;
+    function selectQuizOpt(idx) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const q = QUESTIONS[qIdx];
+      const correct = idx === q.ans;
+      if (correct) qScore++;
+      document.getElementById('quizScoreText').textContent = `Skor: ${qScore}`;
 
-      [...box.children].forEach(el => {
-        el.disabled = true;
-        if (el.dataset.ok === '1') {
-          el.className = 'w-full p-4 rounded-2xl border-2 border-matcha bg-emerald-50 dark:bg-emerald-950/50 text-left font-bold text-sm flex items-center gap-3 pop-correct';
-        } else if (el === btn && !isCorrect) {
-          el.className = 'w-full p-4 rounded-2xl border-2 border-red-500 bg-red-50 dark:bg-red-950/50 text-left font-bold text-sm flex items-center gap-3 shake-wrong';
+      q.opts.forEach((_, i) => {
+        const btn = document.getElementById(`qOpt-${i}`);
+        btn.disabled = true;
+        if (i === q.ans) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 flex items-start gap-3 shadow-sm';
+        } else if (i === idx && !correct) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-red-500 bg-red-50 flex items-start gap-3 shadow-sm';
         } else {
-          el.classList.add('opacity-45');
+          btn.className += ' opacity-50';
         }
       });
 
-      const bar = document.getElementById('topNextBar');
-      bar.className = `rounded-2xl p-3 border flex items-center justify-between gap-3 fade-in sticky top-16 z-20 shadow-md ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/90 border-emerald-300 dark:border-emerald-800' : 'bg-red-50 dark:bg-red-950/90 border-red-300 dark:border-red-800'}`;
-      document.getElementById('topFbTitle').textContent = isCorrect ? '✅ Jawaban Benar!' : '❌ Kurang Tepat!';
-      document.getElementById('topFbSub').textContent = q.opts[q.ans];
-      document.getElementById('topNextBtn').textContent = state.idx + 1 === state.pool.length ? 'Lihat Hasil →' : 'Lanjut →';
+      const exp = document.getElementById('quizExp');
+      exp.className = `rounded-2xl p-4 border text-sm space-y-1 ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`;
+      exp.innerHTML = `<div class="font-extrabold">${correct ? '✅ Benar!' : '❌ Kurang tepat.'}</div><div class="font-jp">${applyFurigana(q.expJp)}</div><div>${q.expId}</div>`;
+      exp.classList.remove('hidden');
 
-      document.getElementById('qExplanation').classList.remove('hidden');
-      document.getElementById('qExpJp').textContent = q.expJp;
-      document.getElementById('qExpId').textContent = q.expId;
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.textContent = qIdx + 1 < QUESTIONS.length ? 'Soal Berikutnya →' : 'Ulangi Tryout ↺';
+      nextBtn.classList.remove('hidden');
     }
 
     function nextQuestion() {
-      if (state.idx + 1 < state.pool.length) { state.idx++; renderQuestion(); }
-      else showSummary();
-    }
-
-    function showSummary() {
-      const acc = Math.round((state.correct / (state.pool.length || 1)) * 100);
-      store.best = Math.max(store.best || 0, acc);
-      store.attempts = (store.attempts || 0) + 1;
-      saveStore();
-
-      document.getElementById('sumAcc').textContent = `${acc}%`;
-      document.getElementById('sumOk').textContent = state.correct;
-      document.getElementById('sumErr').textContent = state.wrong.length;
-      document.getElementById('retryCount').textContent = state.wrong.length;
-      document.getElementById('btnRetryWrong').classList.toggle('hidden', state.wrong.length === 0);
-      switchMode('summary');
-    }
-
-    function retryWrong() {
-      if (!state.wrong.length) return;
-      state.pool = shuffle(state.wrong);
-      state.idx = 0; state.correct = 0; state.wrong = []; state.answered = false;
-      switchMode('quiz');
+      if (qIdx + 1 < QUESTIONS.length) qIdx++;
+      else { qIdx = 0; qScore = 0; }
       renderQuestion();
     }
 
+    // ==================== FLASHCARD ====================
+    function setFcMode(mode) {
+      fcMode = mode;
+      document.getElementById('fcMode-flip').className = mode === 'flip' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+      document.getElementById('fcMode-quiz').className = mode === 'quiz' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+      document.getElementById('fcFlipWrap').classList.toggle('hidden', mode !== 'flip');
+      document.getElementById('fcQuizWrap').classList.toggle('hidden', mode !== 'quiz');
+      renderFc();
+    }
+
+    function toggleFlip() {
+      document.getElementById('fcFlipWrap').classList.toggle('card-flipped');
+    }
+
+    function renderFc() {
+      const item = fcList[fcIdx];
+      document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${fcList.length}`;
+      document.getElementById('fcFlipWrap').classList.remove('card-flipped');
+      document.getElementById('fcBadge').textContent = item.ch;
+      document.getElementById('fcFrontKana').textContent = item.kana;
+      document.getElementById('fcJp').textContent = item.jp;
+      document.getElementById('fcBackKana').textContent = item.kana;
+      document.getElementById('fcBackMeaning').textContent = item.en;
+      document.getElementById('fcBackNote').textContent = item.note;
+
+      if (fcMode === 'quiz') {
+        fcQuizAnswered = false;
+        document.getElementById('fcqKana').textContent = item.kana;
+        document.getElementById('fcqJp').textContent = item.jp;
+        const fb = document.getElementById('fcqFeedback');
+        fb.classList.add('hidden');
+        const pool = VOCAB.filter(v => v.jp !== item.jp).sort(() => Math.random() - 0.5).slice(0, 3);
+        const choices = [item, ...pool].sort(() => Math.random() - 0.5);
+        const wrap = document.getElementById('fcqOptions');
+        wrap.innerHTML = '';
+        choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 font-bold text-sm transition';
+          btn.textContent = c.en;
+          btn.onclick = () => {
+            if (fcQuizAnswered) return;
+            fcQuizAnswered = true;
+            const ok = c.jp === item.jp;
+            btn.className = `p-3.5 rounded-2xl border-2 font-bold text-sm ${ok ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-red-500 bg-red-50 text-red-800'}`;
+            fb.className = `text-center text-sm font-bold p-2.5 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`;
+            fb.textContent = ok ? 'Benar!' : `Kurang tepat. Jawaban: ${item.en}`;
+            fb.classList.remove('hidden');
+          };
+          wrap.appendChild(btn);
+        });
+      }
+    }
+
+    function nextFc() { fcIdx = (fcIdx + 1) % fcList.length; renderFc(); }
+    function prevFc() { fcIdx = (fcIdx - 1 + fcList.length) % fcList.length; renderFc(); }
+    function shuffleFc() { fcList = [...fcList].sort(() => Math.random() - 0.5); fcIdx = 0; renderFc(); }
+
+    // ==================== VOCAB TABLE ====================
+    function renderVocab() {
+      const q = (document.getElementById('vocabSearch').value || '').toLowerCase();
+      const sortBy = document.getElementById('vocabSort').value;
+      let rows = VOCAB.filter(v =>
+        v.jp.toLowerCase().includes(q) ||
+        v.kana.toLowerCase().includes(q) ||
+        v.en.toLowerCase().includes(q) ||
+        v.ch.toLowerCase().includes(q)
+      );
+      if (sortBy === 'ch') rows.sort((a, b) => a.ch.localeCompare(b.ch));
+      if (sortBy === 'az') rows.sort((a, b) => a.en.localeCompare(b.en));
+
+      const tbody = document.getElementById('vocabTableBody');
+      tbody.innerHTML = rows.map((v, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 text-slate-400 text-xs">${i + 1}</td>
+          <td class="p-3 font-jp font-bold text-slate-900">${v.jp}</td>
+          <td class="p-3 font-jp text-emerald-700 text-xs sm:text-sm">${v.kana}</td>
+          <td class="p-3 font-medium text-slate-700">${v.en}</td>
+          <td class="p-3 text-xs text-slate-500">${v.ch}</td>
+        </tr>
+      `).join('');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      loadStore();
-      setQuizLang(state.quizLang);
-      switchMode('home');
+      renderQuestion();
+      renderVocab();
     });
   </script>
 </body>
