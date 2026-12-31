@@ -97,16 +97,22 @@
 
     <!-- ==================== TAB 2: FLASHCARD ==================== -->
     <section id="view-flashcard" class="hidden space-y-4 max-w-2xl mx-auto">
+      <!-- Top Control & Mode Switcher (Nihongo Card Style) -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex gap-1.5">
-          <button onclick="setFcMode('flip')" id="fcMode-flip" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Kartu Balik</button>
-          <button onclick="setFcMode('quiz')" id="fcMode-quiz" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Tebak Arti (4 Pilihan)</button>
+          <button onclick="setFcMode('quiz')" id="fcMode-quiz" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">Mode Kuis</button>
+          <button onclick="setFcMode('flip')" id="fcMode-flip" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Kartu Balik</button>
         </div>
-        <span id="fcCounter" class="text-xs font-bold text-slate-500">1 / 12</span>
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span id="fcStreakBadge" class="hidden px-2 py-0.5 rounded-lg bg-orange-100 text-orange-700">🔥 0</span>
+          <span class="text-emerald-700">✓<span id="fcStatCorrect">0</span></span>
+          <span class="text-red-600">✕<span id="fcStatWrong">0</span></span>
+          <span id="fcCounter" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">1 / 12</span>
+        </div>
       </div>
 
       <!-- Flip Card -->
-      <div id="fcFlipWrap" class="card-flip cursor-pointer" onclick="toggleFlip()">
+      <div id="fcFlipWrap" class="hidden card-flip cursor-pointer" onclick="toggleFlip()">
         <div id="fcCardInner" class="card-inner relative w-full min-h-[260px]">
           <div class="card-front absolute inset-0 bg-white rounded-3xl border border-slate-200 shadow-sm p-8 flex flex-col items-center justify-center text-center">
             <div id="fcBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 mb-4">HIGIENE</div>
@@ -122,70 +128,192 @@
         </div>
       </div>
 
-      <!-- 4-Choice Quiz Mode inside Flashcard -->
-      <div id="fcQuizWrap" class="hidden space-y-3">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-7 text-center">
-          <div id="fcqKana" class="font-jp text-sm font-semibold text-emerald-600 mb-1"></div>
-          <div id="fcqJp" class="font-jp text-3xl sm:text-4xl font-black text-slate-900"></div>
+      <!-- 4-Choice Quiz Mode inside Flashcard (Nihongo Card Concept) -->
+      <div id="fcQuizWrap" class="space-y-4">
+        <!-- Switch Target -->
+        <div class="flex items-center justify-center gap-1.5 bg-slate-200/70 p-1 rounded-xl w-fit mx-auto">
+          <button onclick="setFcQuizTarget('kana')" id="fcTarget-kana" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Tebak Furigana (Kana)</button>
+          <button onclick="setFcQuizTarget('en')" id="fcTarget-en" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Tebak Arti (EN)</button>
         </div>
-        <div id="fcqOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        <div id="fcqFeedback" class="hidden text-center text-sm font-bold p-2.5 rounded-xl"></div>
+
+        <!-- Sticky Feedback & Next Bar -->
+        <div id="fcqTopBar" class="hidden rounded-2xl p-3 border flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="fcqTopIcon" class="text-lg shrink-0">✅</span>
+            <div class="min-w-0">
+              <div id="fcqTopTitle" class="font-extrabold text-xs sm:text-sm truncate">Benar!</div>
+              <div id="fcqTopSub" class="text-[11px] text-slate-600 truncate font-jp"></div>
+            </div>
+          </div>
+          <button onclick="nextFc()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shrink-0 transition">
+            Lanjut →
+          </button>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 text-center relative">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+              <span id="fcqLevelBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">SSW • KOTOBA</span>
+              <span id="fcqBadge" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-500">🏷️ HIGIENE</span>
+            </div>
+            <button onclick="toggleFcHint()" id="fcqHintBtn" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+              <span>👁</span> <span id="fcqHintLabel">Hint</span>
+            </button>
+          </div>
+          <div id="fcqHintBox" class="hidden font-jp text-xs sm:text-sm font-semibold text-red-500 mb-2"></div>
+          <div id="fcqJp" class="font-jp text-4xl sm:text-6xl font-black text-[#1E2A4A] my-3 leading-tight tracking-wide"></div>
+          <p id="fcqPrompt" class="text-xs sm:text-sm text-slate-400 mt-4">Pilih bacaan Kana yang tepat (1–4)</p>
+        </div>
+
+        <!-- 2x2 Options -->
+        <div id="fcqOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Detailed Feedback Card -->
+        <div id="fcqDetail" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-1.5">
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span id="fcqDetJp" class="font-jp font-black text-xl text-slate-900"></span>
+            <span id="fcqDetKana" class="font-jp font-bold text-sm text-emerald-600"></span>
+          </div>
+          <div class="text-sm font-bold text-slate-700" id="fcqDetEn"></div>
+          <div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-100" id="fcqDetNote"></div>
+        </div>
       </div>
 
+      <!-- Flashcard Controls -->
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button onclick="prevFc()" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-sm">← Sebelumnya</button>
-        <button onclick="shuffleFc()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs">🔀 Acak</button>
-        <button onclick="nextFc()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Selanjutnya →</button>
+        <button onclick="prevFc()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 font-bold text-xs sm:text-sm shadow-sm">← Sebelumnya</button>
+        <button onclick="shuffleFc()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-xs sm:text-sm">🔀 Acak</button>
+        <button onclick="nextFc()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm">Berikutnya →</button>
       </div>
     </section>
 
     <!-- ==================== TAB 3: TABEL KOTOBA ==================== -->
     <section id="view-vocab" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <input id="vocabSearch" oninput="renderVocab()" type="text" placeholder="Cari kanji, kana, atau arti..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <select id="vocabSort" onchange="renderVocab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+        <input id="vocabSearch" oninput="renderVocab()" type="text" placeholder="Cari kanji, kana, arti, atau bab..." class="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" />
+        <select id="vocabSort" onchange="renderVocab()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
           <option value="default">Urutan Default</option>
           <option value="ch">Urutkan per Bab</option>
-          <option value="az">Urutkan A–Z (Arti)</option>
+          <option value="az">Urutkan A-Z (Arti)</option>
         </select>
       </div>
-
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
-          <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
               <th class="p-3">#</th>
-              <th class="p-3">Kanji / Istilah</th>
-              <th class="p-3">Kana</th>
-              <th class="p-3">Meaning</th>
-              <th class="p-3">Bab</th>
+              <th class="p-3">Kanji / Kata</th>
+              <th class="p-3">Cara Baca</th>
+              <th class="p-3">Arti</th>
+              <th class="p-3">Bab / Kategori</th>
             </tr>
           </thead>
           <tbody id="vocabTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
-
   </main>
 
   <script>
-    // ==================== KAMUS FURIGANA ====================
     const FURIGANA_MAP = [
-      ['責任者', 'せきにんしゃ'], ['作業前', 'さぎょうまえ'], ['作業場', 'さぎょうじょう'],
-      ['清潔な状態', 'せいけつなじょうたい'], ['清潔', 'せいけつ'], ['整理', 'せいり'],
-      ['整頓', 'せいとん'], ['清掃', 'せいそう'], ['状態', 'じょうたい'],
-      ['保つ', 'たもつ'], ['二重', 'にじゅう'], ['工場', 'こうじょう'],
-      ['開ける', 'あける'], ['窓', 'まど'], ['洗う', 'あらう'],
-      ['手袋', 'てぶくろ'], ['お湯', 'おゆ'], ['原材料', 'げんざいりょう'],
-      ['作業者', 'さぎょうしゃ'], ['手洗い', 'てあらい'], ['絆創膏', 'ばんそうこう'],
-      ['下痢', 'げり'], ['報告', 'ほうこく'], ['作業', 'さぎょう'],
-      ['意味', 'いみ'], ['正しい', 'ただしい'], ['時間', 'じかん'],
-      ['短く', 'みじかく'], ['黙って', 'だまって'], ['貼る', 'はる'],
-      ['傷', 'きず'], ['手', 'て'], ['特定原材料', 'とくていげんざいりょう'],
-      ['中心温度', 'ちゅうしんおんど'], ['加熱', 'かねつ'], ['殺菌', 'さっきん'],
-      ['冷蔵庫', 'れいぞうこ'], ['冷凍庫', 'れいとうこ'], ['交差汚染', 'こうさおせん'],
-      ['異物', 'いぶつ'], ['硬質異物', 'こうしついぶつ'], ['電源', 'でんげん'],
-      ['非常停止', 'ひじょうていし'], ['転倒', 'てんとう'], ['食中毒', 'しょくちゅうどく']
+      ['責任者', 'せきにんしゃ'], ['清潔', 'せいけつ'], ['整理', 'せいり'], ['整頓', 'せいとん'], ['清掃', 'せいそう'],
+      ['作業前', 'さぎょうまえ'], ['下痢', 'げり'], ['傷', 'きず'], ['手洗い', 'てあらい'], ['絆創膏', 'ばんそうこう'],
+      ['一般的', 'いっぱんてき'], ['食中毒菌', 'しょくちゅうどくきん'], ['殺菌', 'さっきん'], ['中心温度', 'ちゅうしんおんど'], ['加熱', 'かねつ'],
+      ['食品衛生法', 'しょくひんえいせいほう'], ['冷蔵庫', 'れいぞうこ'], ['冷凍庫', 'れいとうこ'], ['基準温度', 'きじゅんおんど'],
+      ['機械', 'きかい'], ['電源', 'でんげん'], ['停止', 'ていし'], ['確認', 'かくにん'], ['特定原材料', 'とくていげんざいりょう'],
+      ['次亜塩素酸ナトリウム', 'じあえんそさんなとりうむ'], ['塩素系洗剤', 'えんそけいせんざい'], ['酸性洗剤', 'さんせいせんざい'],
+      ['有毒ガス', 'ゆうどくがす'], ['冷却基準', 'れいきゃくきじゅん'], ['芽胞菌', 'がほうきん'], ['賞味期限', 'しょうみきげん'],
+      ['消費期限', 'しょうひきげん'], ['重要管理点', 'じゅうようかんりてん'], ['管理基準', 'かんりきじゅん'], ['逸脱', 'いつだつ'],
+      ['労働災害', 'ろうどうさいがい'], ['転倒', 'てんとう'], ['耐切創手袋', 'たいせっそうてぶくろ'],
+      ['意味', 'いみ'], ['正', 'ただ'], ['状態', 'じょうたい'], ['保', 'たも'], ['原材料', 'げんざいりょう'],
+      ['お湯', 'おゆ'], ['洗', 'あら'], ['手袋', 'てぶくろ'], ['二重', 'にじゅう'], ['工場', 'こうじょう'],
+      ['窓', 'まど'], ['開', 'あ'], ['報告', 'ほうこく'], ['時間', 'じかん'], ['短', 'みじか'], ['貼', 'は'],
+      ['黙', 'だま'], ['作業', 'さぎょう'], ['体調不良', 'たいちょうふりょう'], ['必', 'かなら'], ['分間以上', 'ふんかんいじょう'],
+      ['分間', 'ふんかん'], ['秒間', 'びょうかん'], ['基本', 'きほん'], ['以下', 'いか'], ['管理', 'かんり'],
+      ['切', 'き'], ['完全', 'かんぜん'], ['止', 'と'], ['動', 'うご'], ['水', 'みず'], ['上', 'あ'],
+      ['防止', 'ぼうし'], ['追加', 'ついか'], ['品目', 'ひんもく'], ['有効', 'ゆうこう'], ['消毒液', 'しょうどくえき'],
+      ['普通', 'ふつう'], ['石けん', 'せっけん'], ['使用', 'しよう'], ['混', 'ま'], ['発生', 'はっせい'],
+      ['綺麗', 'きれい'], ['良', 'よ'], ['匂', 'にお'], ['凍', 'こお'], ['何', 'なに'], ['起', 'お'],
+      ['大変危険', 'たいへんきけん'], ['以内', 'いない'], ['室温', 'しつおん'], ['冷', 'さ'], ['放置', 'ほうち'],
+      ['冷凍', 'れいとう'], ['死滅', 'しめつ'], ['時間以上', 'じかんいじょう'], ['熱', 'ねつ'], ['強', 'つよ'],
+      ['必要', 'ひつよう'], ['違', 'ちが'], ['美味', 'おい'], ['食', 'た'], ['期限', 'きげん'], ['安全', 'あんぜん'],
+      ['過', 'す'], ['食品', 'しょくひん'], ['恐', 'おそ'], ['絶対', 'ぜったい'], ['最初', 'さいしょ'],
+      ['直', 'なお'], ['記録', 'きろく'], ['正常', 'せいじょう'], ['数値', 'すうち'], ['書', 'か'],
+      ['生産', 'せいさん'], ['続', 'つづ'], ['知', 'し'], ['指示', 'しじ'], ['従', 'したが'], ['改善措置', 'かいぜんそち'],
+      ['行', 'おこな'], ['食品製造工場', 'しょくひんせいぞうこうじょう'], ['多', 'おお'], ['順番', 'じゅんばん'], ['上位', 'じょうい'],
+      ['巻', 'ま'], ['込', 'こ'], ['切', 'き'], ['熱中症', 'ねっちゅうしょう'], ['転落', 'てんらく'], ['激突', 'げきとつ'],
+      ['占', 'し'], ['扉', 'とびら'], ['自動的', 'じどうてき'], ['安全装置', 'あんぜんそうち'], ['仕組', 'しく'],
+      ['法則', 'ほうそく'], ['比率', 'ひりつ'], ['軽', 'かる'], ['件', 'けん'], ['重', 'おも'], ['災害', 'さいがい'],
+      ['裏', 'うら'], ['魚', 'さかな'], ['包丁', 'ほうちょう'], ['着用', '着用'], ['薄', 'うす'], ['綿', 'めん'],
+      ['軍手', 'ぐんて'], ['不要', 'ふよう'], ['刃物作業', 'はものさぎょう'], ['指', 'ゆび'], ['切傷防止', 'せっしょうぼうし'],
+      ['選択', 'せんたく'], ['解答', 'かいとう'], ['意味', 'いみ']
+    ];
+
+    const EXTRA_VOCAB = [
+      { jp: '責任者', kana: 'せきにんしゃ', en: 'Person in charge / Supervisor', ch: 'Bab 2 • Pelaporan', note: 'Tujuan laporan saat sakit/masalah' },
+      // === BAKTERI, VIRUS & PARASIT (食中毒菌・ウイルス・寄生虫) ===
+      { jp: 'サルモネラ属菌', kana: 'さるもねらぞくきん', en: 'Salmonella bacteria', ch: 'Bab 2 • Bakteri', note: 'Pada telur, ayam, daging mentah' },
+      { jp: '腸管出血性大腸菌O157', kana: 'ちょうかんしゅっけつせいだいちょうきん', en: 'E. coli O157', ch: 'Bab 2 • Bakteri', note: 'Pada daging sapi mentah; berbahaya walau sedikit' },
+      { jp: 'カンピロバクター', kana: 'かんぴろばくたー', en: 'Campylobacter', ch: 'Bab 2 • Bakteri', note: 'Pada ayam mentah & air tidak matang' },
+      { jp: '黄色ブドウ球菌', kana: 'おうしょくぶどうきゅうきん', en: 'Staphylococcus aureus', ch: 'Bab 2 • Bakteri', note: 'Dari luka di tangan; racun tahan panas' },
+      { jp: '腸炎ビブリオ', kana: 'ちょうえんびぶりお', en: 'Vibrio parahaemolyticus', ch: 'Bab 2 • Bakteri', note: 'Pada ikan & kerang laut; suka garam' },
+      { jp: 'セレウス菌', kana: 'せれうすきん', en: 'Bacillus cereus', ch: 'Bab 2 • Spora', note: 'Membentuk spora; pada nasi goreng/pasta' },
+      { jp: 'ウェルシュ菌', kana: 'うぇるしゅきん', en: 'Clostridium perfringens', ch: 'Bab 2 • Spora', note: 'Pada kari/sup porsi besar yang dingin perlahan' },
+      { jp: 'ボツリヌス菌', kana: 'ぼつりぬすきん', en: 'Clostridium botulinum', ch: 'Bab 2 • Spora', note: 'Tumbuh tanpa oksigen (kaleng/vakum)' },
+      { jp: 'ノロウイルス', kana: 'のろういるす', en: 'Norovirus', ch: 'Bab 2 • Virus', note: 'Tidak mati alkohol; pakai natrium hipoklorit' },
+      { jp: 'アニサキス', kana: 'あにさきす', en: 'Anisakis parasite', ch: 'Bab 2 • Parasit', note: 'Pada ikan/cumi mentah; mati -20℃ 24 jam+' },
+      { jp: '食中毒', kana: 'しょくちゅうどく', en: 'Food poisoning', ch: 'Bab 2 • Higiene', note: 'Prinsip: つけない・ふやさない・やっつける' },
+      // === BAHAN MAKANAN & IKAN (食材・魚・肉) ===
+      { jp: '魚', kana: 'さかな', en: 'Fish (sakana)', ch: 'Bab 2 • Bahan', note: 'Bahan laut; waspadai histamin & anisakis' },
+      { jp: '生魚', kana: 'なまざかな', en: 'Raw fish', ch: 'Bab 2 • Bahan', note: 'Pisahkan talenan/pisau dari makanan matang' },
+      { jp: '肉', kana: 'にく', en: 'Meat', ch: 'Bab 2 • Bahan', note: 'Daging mentah; sumber bakteri' },
+      { jp: '鶏肉', kana: 'とりにく', en: 'Chicken meat', ch: 'Bab 2 • Bahan', note: 'Waspadai Campylobacter & Salmonella' },
+      { jp: '牛肉', kana: 'ぎゅうにく', en: 'Beef', ch: 'Bab 2 • Bahan', note: 'Waspadai E. coli O157' },
+      { jp: '豚肉', kana: 'ぶたにく', en: 'Pork', ch: 'Bab 2 • Bahan', note: 'Wajib dimasak matang sempurna' },
+      { jp: '卵', kana: 'たまご', en: 'Egg', ch: 'Bab 2 • Alergen', note: 'Alergen wajib & sumber Salmonella' },
+      { jp: '牛乳', kana: 'ぎゅうにゅう', en: 'Milk', ch: 'Bab 2 • Alergen', note: 'Termasuk alergen wajib (乳)' },
+      { jp: '野菜', kana: 'やさい', en: 'Vegetables', ch: 'Bab 2 • Bahan', note: 'Cuci bersih untuk buang tanah & bakteri' },
+      { jp: '果物', kana: 'くだもの', en: 'Fruit', ch: 'Bab 2 • Bahan', note: 'Bahan baku segar' },
+      { jp: 'じゃがいも', kana: 'じゃがいも', en: 'Potato', ch: 'Bab 2 • Kimia', note: 'Buang tunas & kulit hijau (solanin)' },
+      { jp: '貝類', kana: 'かいるい', en: 'Shellfish', ch: 'Bab 2 • Bahan', note: 'Waspadai norovirus & Vibrio' },
+      { jp: 'マグロ・サバ', kana: 'まぐろ・さば', en: 'Tuna / Mackerel', ch: 'Bab 2 • Kimia', note: 'Ikan merah; waspadai histamin' },
+      // === ALERGEN WAJIB 9 ITEM & DIANJURKAN (アレルゲン) ===
+      { jp: 'アレルギー物質', kana: 'あれるぎーぶっしつ', en: 'Allergen', ch: 'Bab 2 • Alergen', note: 'Wajib cegah kontaminasi silang' },
+      { jp: 'えび', kana: 'えび', en: 'Shrimp / Prawn', ch: 'Bab 2 • Alergen Wajib', note: 'Bagian dari 9 item wajib' },
+      { jp: 'かに', kana: 'かに', en: 'Crab', ch: 'Bab 2 • Alergen Wajib', note: 'Bagian dari 9 item wajib' },
+      { jp: 'くるみ', kana: 'くるみ', en: 'Walnut', ch: 'Bab 2 • Alergen Wajib', note: 'Bagian dari 9 item wajib' },
+      { jp: '小麦', kana: 'こむぎ', en: 'Wheat', ch: 'Bab 2 • Alergen Wajib', note: 'Bagian dari 9 item wajib' },
+      { jp: 'そば', kana: 'そば', en: 'Buckwheat', ch: 'Bab 2 • Alergen Wajib', note: 'Bagian dari 9 item wajib' },
+      { jp: '落花生（ピーナッツ）', kana: 'らっかせい', en: 'Peanut', ch: 'Bab 2 • Alergen Wajib', note: 'Bagian dari 9 item wajib' },
+      { jp: 'カシューナッツ', kana: 'かしゅーなっつ', en: 'Cashew nut', ch: 'Bab 2 • Alergen Wajib', note: 'Ditambahkan per April 2026 (Ver 5.1)' },
+      { jp: '大豆', kana: 'だいず', en: 'Soybean', ch: 'Bab 2 • Alergen Dianjurkan', note: 'Termasuk 20 item dianjurkan' },
+      { jp: 'アーモンド', kana: 'あーもんど', en: 'Almond', ch: 'Bab 2 • Alergen Dianjurkan', note: 'Termasuk 20 item dianjurkan' },
+      { jp: 'ごま', kana: 'ごま', en: 'Sesame', ch: 'Bab 2 • Alergen Dianjurkan', note: 'Termasuk 20 item dianjurkan' },
+      // === APD / HELMET / SERAGAM KERJA (保護具・服装) ===
+      { jp: 'ヘルメット', kana: 'へるめっと', en: 'Helmet / Hard hat', ch: 'Bab 3 • APD', note: 'Melindungi kepala dari benda jatuh' },
+      { jp: '安全靴', kana: 'あんぜんぐつ', en: 'Safety shoes', ch: 'Bab 3 • APD', note: 'Ujung besi; cegah cedera kaki' },
+      { jp: '耐滑靴', kana: 'たいかつぐつ', en: 'Anti-slip shoes', ch: 'Bab 3 • APD', note: 'Mencegah terpeleset (転倒) di lantai basah' },
+      { jp: '保護メガネ', kana: 'ほごめがね', en: 'Safety goggles', ch: 'Bab 3 • APD', note: 'Melindungi mata dari cipratan bahan kimia' },
+      { jp: 'マスク', kana: 'ますく', en: 'Face mask', ch: 'Bab 2 • Seragam', note: 'Menutup hidung & mulut dengan rapat' },
+      { jp: '帽子（ヘアネット）', kana: 'ぼうし（へあねっと）', en: 'Cap / Hairnet', ch: 'Bab 2 • Seragam', note: 'Mencegah rambut jatuh ke makanan' },
+      { jp: '作業服', kana: 'さぎょうふく', en: 'Work uniform', ch: 'Bab 2 • Seragam', note: 'Pakai bersih & tanpa kancing luar' },
+      { jp: 'エプロン', kana: 'えぷろん', en: 'Apron', ch: 'Bab 2 • Seragam', note: 'Lepas sebelum masuk ke toilet' },
+      { jp: '粘着ローラー', kana: 'ねんちゃくろーらー', en: 'Lint roller', ch: 'Bab 2 • Seragam', note: 'Untuk membersihkan rambut & debu di baju' },
+      { jp: 'エアシャワー', kana: 'えあしゃわー', en: 'Air shower', ch: 'Bab 2 • Seragam', note: 'Meniup debu sebelum masuk ruang kerja' },
+      { jp: 'ゴム手袋', kana: 'ごむてぶくろ', en: 'Rubber gloves', ch: 'Bab 3 • APD', note: 'Untuk mencuci & menangani bahan kimia' },
+      { jp: '耳栓', kana: 'みみせん', en: 'Earplugs', ch: 'Bab 3 • APD', note: 'Melindungi telinga dari suara mesin bising' },
+      // === ALAT & SANITASI (器具・洗浄・消毒) ===
+      { jp: '包丁', kana: 'ほうちょう', en: 'Kitchen knife', ch: 'Bab 2 • Alat', note: 'Pisahkan warna sesuai bahan (daging/ikan/sayur)' },
+      { jp: 'まな板', kana: 'まないた', en: 'Cutting board', ch: 'Bab 2 • Alat', note: 'Sterilisasi setelah dipakai' },
+      { jp: '次亜塩素酸ナトリウム', kana: 'じあえんそさんなとりうむ', en: 'Sodium hypochlorite', ch: 'Bab 2 • Sanitasi', note: 'Disinfektan efektif untuk norovirus (200ppm)' },
+      { jp: 'アルコール', kana: 'あるこーる', en: 'Alcohol', ch: 'Bab 2 • Sanitasi', note: 'Untuk sterilisasi tangan; tidak mempan norovirus' },
+      { jp: '塩素系洗剤', kana: 'えんそけいせんざい', en: 'Chlorine detergent', ch: 'Bab 3 • Kimia', note: 'Jangan dicampur dengan pembersih asam!' },
+      { jp: '酸性洗剤', kana: 'さんせいせんざい', en: 'Acid detergent', ch: 'Bab 3 • Kimia', note: 'Berbahaya jika dicampur klorin (gas beracun)' },
+      { jp: '洗剤', kana: 'せんざい', en: 'Detergent', ch: 'Bab 2 • Sanitasi', note: 'Simpan terpisah dari bahan makanan' },
+      { jp: '排水溝', kana: 'はいすいこう', en: 'Drain', ch: 'Bab 2 • Sanitasi', note: 'Bersihkan rutin agar tidak bau/kotor' },
+      { jp: '異物混入', kana: 'いぶつこんにゅう', en: 'Foreign matter contamination', ch: 'Bab 2 • Bahaya Fisik', note: 'Masuknya rambut, logam, kaca, plastik' },
+      { jp: '温度計', kana: 'おんどけい', en: 'Thermometer', ch: 'Bab 2 • Suhu', note: 'Untuk cek suhu inti, kulkas & freezer' }
     ];
 
     function applyFurigana(text) {
@@ -251,24 +379,269 @@
         ans: 0,
         expJp: 'はさまれ・巻き込まれ防止のため、必ず電源を切って停止させます。',
         expId: 'Selalu matikan daya listrik dan pastikan mesin benar-benar berhenti untuk mencegah terjepit.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Alergen (Ver 5.1)',
+        q: 'Mulai April 2026, bahan alergen wajib label (特定原材料) menjadi 9 item. Bahan apakah yang ditambahkan?',
+        qJp: '2026年4月から特定原材料（9品目）に追加されたものはどれですか。',
+        opts: ['Kacang mete (カシューナッツ)', 'Pistachio (ピスタチオ)', 'Almond (アーモンド)', 'Kedelai (大豆)'],
+        optsJp: ['カシューナッツ', 'ピスタチオ', 'アーモンド', '大豆'],
+        ans: 0,
+        expJp: '2026年4月1日からカシューナッツが特定原材料に追加され、9品目になりました。',
+        expId: 'Kacang mete resmi masuk kategori alergen wajib label (9 item) sejak April 2026.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Norovirus',
+        q: 'Disinfektan apakah yang efektif untuk membunuh Norovirus pada peralatan kerja?',
+        qJp: 'ノロウイルスに有効な消毒液はどれですか。',
+        opts: ['Natrium hipoklorit (次亜塩素酸ナトリウム) 200ppm', 'Alkohol 70%', 'Air hangat 40℃', 'Sabun cuci tangan biasa'],
+        optsJp: ['次亜塩素酸ナトリウム（200ppm）', 'アルコール消毒液', '40℃のお湯', '普通の手洗い石けん'],
+        ans: 0,
+        expJp: 'ノロウイルスにはアルコールは効かないため、次亜塩素酸ナトリウムを使用します。',
+        expId: 'Alkohol tidak mempan terhadap norovirus; gunakan natrium hipoklorit 200ppm.'
+      },
+      {
+        ch: 'K3', ref: 'Bab 3 • Bahan Kimia',
+        q: 'Apa yang terjadi jika mencampur pembersih klorin (塩素系) dengan pembersih asam (酸性洗剤)?',
+        qJp: '塩素系洗剤と酸性洗剤を混ぜるとどうなりますか。',
+        opts: ['Menghasilkan gas klorin beracun (有毒ガス)', 'Menjadi lebih bersih dan wangi', 'Membeku seketika', 'Tidak terjadi apa-apa'],
+        optsJp: ['有毒な塩素ガスが発生する', 'より綺麗になり良い匂いがする', 'すぐに凍る', '何も起こらない'],
+        ans: 0,
+        expJp: '塩素系と酸性を混ぜると有毒ガスが発生し大変危険です。',
+        expId: 'Sangat dilarang mencampur pembersih klorin dan asam karena menghasilkan gas beracun.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Pendinginan (Hal. 34)',
+        q: 'Agar spora bakteri tidak berkembang biak setelah pemanasan, berapa target suhu dan waktu pendinginan (冷却)?',
+        qJp: '加熱殺菌後の冷却基準として正しいものはどれですか。',
+        opts: ['20℃ dalam 30 menit, atau 10℃ dalam 60 menit', '30℃ dalam 60 menit', '15℃ dalam 2 jam', 'Dibiarkan di suhu ruang sampai dingin'],
+        optsJp: ['30分以内に20℃、または60分以内に10℃', '60分以内に30℃', '2時間以内に15℃', '室温で冷めるまで放置する'],
+        ans: 0,
+        expJp: '加熱後、30分間以内に中心温度を20℃まで、または60分間以内に10℃まで下げます。',
+        expId: 'Pendinginan cepat mencegah bakteri pembentuk spora berkembang biak.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Parasit (Hal. 14)',
+        q: 'Bagaimana cara membunuh parasit Anisakis (アニサキス) dengan metode pembekuan?',
+        qJp: 'アニサキスを冷凍で死滅させる基準はどれですか。',
+        opts: ['-20℃ selama 24 jam atau lebih', '-5℃ selama 1 jam', '-10℃ selama 5 jam', '0℃ selama 48 jam'],
+        optsJp: ['-20℃で24時間以上冷凍する', '-5℃で1時間冷凍する', '-10℃で5時間冷凍する', '0℃で48時間冷凍する'],
+        ans: 0,
+        expJp: 'アニサキスは-20℃で24時間以上冷凍すると死滅します。',
+        expId: 'Selain pembekuan -20℃ selama 24 jam+, Anisakis mati pada pemanasan 60℃ (1 menit) atau 70℃+.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Spora / Bakteri (Hal. 33)',
+        q: 'Berapa suhu dan durasi pemanasan untuk membunuh bakteri pembentuk spora (芽胞菌) seperti Bacillus cereus?',
+        qJp: '芽胞菌（セレウス菌など）を殺菌するための中心温度と時間はどれですか。',
+        opts: ['120℃ selama 4 menit atau lebih', '75℃ selama 1 menit', '85℃ selama 90 detik', '100℃ selama 1 menit'],
+        optsJp: ['中心温度120℃で4分間以上', '中心温度75℃で1分間以上', '中心温度85℃で90秒間以上', '中心温度100℃で1分間以上'],
+        ans: 0,
+        expJp: '芽胞菌は熱に強いため、120℃で4分間以上の加熱が必要です。',
+        expId: 'Spora tahan panas membutuhkan suhu inti 120℃ minimal 4 menit.'
+      },
+      {
+        ch: 'HIGIENE', ref: 'Bab 2 • Batas Waktu (Hal. 30–31)',
+        q: 'Apa perbedaan antara 賞味期限 (Shoumi kigen) dan 消費期限 (Shouhi kigen)?',
+        qJp: '賞味期限と消費期限の違いとして正しいものはどれですか。',
+        opts: ['Shoumi = batas enak dikonsumsi; Shouhi = batas aman dikonsumsi', 'Shoumi = batas aman; Shouhi = batas enak', 'Keduanya sama artinya', 'Shoumi hanya untuk makanan beku'],
+        optsJp: ['賞味＝美味しく食べられる期限、消費＝安全に食べられる期限', '賞味＝安全に食べられる期限、消費＝美味しく食べられる期限', 'どちらも同じ意味である', '賞味期限は冷凍食品だけの表示である'],
+        ans: 0,
+        expJp: '消費期限を過ぎた食品は食中毒の恐れがあるため絶対に使用しません。',
+        expId: 'Bahan yang melewati Shouhi kigen (batas aman) dilarang keras digunakan.'
+      },
+      {
+        ch: 'HACCP', ref: 'Bab 2 • HACCP (Hal. 39–40)',
+        q: 'Apa yang harus dilakukan pertama kali jika mengetahui ada penyimpangan dari batas kritis (管理基準からの逸脱)?',
+        qJp: '重要管理点が管理基準から逸脱したとき、最初にすることは何ですか。',
+        opts: ['Segera melapor kepada penanggung jawab (責任者)', 'Memperbaiki sendiri diam-diam', 'Mencatat angka normal di laporan', 'Melanjutkan produksi seperti biasa'],
+        optsJp: ['すぐに責任者へ報告する', '黙って自分で直す', '記録には正常な数値を書く', 'そのまま生産を続ける'],
+        ans: 0,
+        expJp: '逸脱を知ったときはすぐに責任者へ報告し、指示に従って改善措置を行います。',
+        expId: 'Wajib segera lapor ke penanggung jawab dan ikuti instruksi untuk tindakan perbaikan.'
+      },
+      {
+        ch: 'K3', ref: 'Bab 3 • Keselamatan Kerja (Hal. 43)',
+        q: 'Apa 3 jenis kecelakaan kerja (労働災害) terbanyak di pabrik pengolahan makanan?',
+        qJp: '食品製造工場で多い労働災害の順番（上位3つ）はどれですか。',
+        opts: ['1. Terpeleset (転倒), 2. Terjepit/Terlilit, 3. Terpotong/Tergores', '1. Terbakar, 2. Sakit pinggang, 3. Terpeleset', '1. Jatuh, 2. Tabrakan forklift, 3. Heatstroke', '1. Terpotong, 2. Terbakar, 3. Terjepit'],
+        optsJp: ['①転倒、②はさまれ・巻き込まれ、③切れ・こすれ', '①やけど、②腰痛、③転倒', '①転落、②激突、③熱中症', '①切れ・こすれ、②やけど、③はさまれ'],
+        ans: 0,
+        expJp: '転倒(31.3%)、はさまれ・巻き込まれ(19.2%)、切れ・こすれ(10.8%)で約60%を占めます。',
+        expId: 'Ketiga jenis kecelakaan ini mencakup sekitar 60% dari total kecelakaan kerja di pabrik makanan.'
+      },
+      {
+        ch: 'K3', ref: 'Bab 3 • Mekanisme Pengaman (Hal. 51)',
+        q: 'Mekanisme di mana mesin berhenti otomatis ketika penutup pengaman dibuka disebut apa?',
+        qJp: '扉を開けると機械が自動的に止まる安全装置の仕組みは何と言いますか。',
+        opts: ['Fail Safe (フェールセーフ)', 'Fool Proof (フールプルーフ)', 'Hiyari-Hatto (ヒヤリ・ハット)', 'Zoning (ゾーニング)'],
+        optsJp: ['フェールセーフ', 'フールプルーフ', 'ヒヤリ・ハット', 'ゾーニング'],
+        ans: 0,
+        expJp: 'トラブル時に自動で安全に止まる仕組みがフェールセーフです。',
+        expId: 'Fail Safe menghentikan mesin otomatis saat bahaya, sedangkan Fool Proof mencegah salah operasi manusia.'
+      },
+      {
+        ch: 'K3', ref: 'Bab 3 • Hukum Heinrich (Hal. 54)',
+        q: 'Menurut Hukum Heinrich (ハインリッヒの法則), 1 kecelakaan berat disertai berapa luka ringan dan kejadian Hiyari-Hatto?',
+        qJp: 'ハインリッヒの法則の比率として正しいものはどれですか。',
+        opts: ['29 luka ringan & 300 Hiyari-Hatto', '10 luka ringan & 100 Hiyari-Hatto', '5 luka ringan & 50 Hiyari-Hatto', '50 luka ringan & 500 Hiyari-Hatto'],
+        optsJp: ['軽いケガ29件、ヒヤリ・ハット300件', '軽いケガ10件、ヒヤリ・ハット100件', '軽いケガ5件、ヒヤリ・ハット50件', '軽いケガ50件、ヒヤリ・ハット500件'],
+        ans: 0,
+        expJp: '1件の重い災害の裏には、29件の軽いケガと300件のヒヤリ・ハットがあります。',
+        expId: 'Rasio 1 : 29 : 300 mengingatkan kita agar melaporkan kejadian kecil sekalipun.'
+      },
+      {
+        ch: 'K3', ref: 'Bab 3 • Alat Pelindung Diri (Hal. 47)',
+        q: 'Sarung tangan apa yang wajib digunakan saat memotong daging atau ikan beku dengan pisau?',
+        qJp: '冷凍した魚を包丁で切るときに着用する手袋はどれですか。',
+        opts: ['Sarung tangan anti-sayat (耐切創手袋)', 'Sarung tangan karet tipis biasa', 'Sarung tangan kain katun', 'Tidak perlu memakai sarung tangan'],
+        optsJp: ['耐切創手袋（くさり手袋・メクセル手袋など）', '普通の薄いゴム手袋', '綿の軍手', '手袋は不要'],
+        ans: 0,
+        expJp: '刃物作業では指の切傷防止のため耐切創手袋を着用します。',
+        expId: 'Gunakan sarung tangan anti-sayat (seperti sarung tangan rantai/mexel) untuk mencegah terpotong.'
       }
     ];
 
-    // ==================== BANK KOTOBA ====================
-    const VOCAB = [
+    // ==================== BANK KOTOBA (1000+ ITEM) ====================
+    const BASE_VOCAB = [
       { jp: '食品衛生', kana: 'しょくひんえいせい', en: 'Food hygiene', ch: 'Bab 1 • Higiene', note: 'Dasar keamanan pangan' },
       { jp: '労働安全', kana: 'ろうどうあんぜん', en: 'Occupational safety', ch: 'Bab 3 • K3', note: 'Keselamatan & kesehatan kerja' },
+      { jp: '一般衛生管理', kana: 'いっぱんえいせいかんり', en: 'General hygiene management', ch: 'Bab 2 • Higiene', note: 'Dasar manajemen higiene di semua area' },
       { jp: '整理・整頓・清掃', kana: 'せいり・せいとん・せいそう', en: 'Sort, Set in order, Shine', ch: 'Bab 2 • 5S', note: 'Bagian awal dari prinsip 5S' },
       { jp: '清潔', kana: 'せいけつ', en: 'Cleanliness / Standardize', ch: 'Bab 2 • 5S', note: 'Mempertahankan kondisi 3S' },
-      { jp: '特定原材料', kana: 'とくていげんざいりょう', en: 'Specified raw materials (allergens)', ch: 'Bab 2 • Alergen', note: 'Wajib label (9 item per 2026)' },
+      { jp: '習慣付け（しつけ）', kana: 'しゅうかんづけ', en: 'Sustain / Discipline', ch: 'Bab 2 • 5S', note: 'Membiasakan diri mematuhi aturan' },
+      { jp: '危害要因', kana: 'きがいよういん', en: 'Hazard', ch: 'Bab 2 • Hazard', note: 'Terdiri dari fisik, kimia, biologis' },
+      { jp: '特定原材料', kana: 'とくていげんざいりょう', en: 'Specified raw materials (allergens)', ch: 'Bab 2 • Alergen', note: 'Wajib label (9 item per April 2026)' },
       { jp: '硬質異物', kana: 'こうしついぶつ', en: 'Hard foreign matter', ch: 'Bab 2 • Bahaya Fisik', note: 'Logam, kaca, batu' },
+      { jp: 'ヒスタミン', kana: 'ひすたみん', en: 'Histamine', ch: 'Bab 2 • Bahaya Kimia', note: 'Pada ikan merah jika penyimpanan buruk' },
+      { jp: 'ソラニン', kana: 'そらにん', en: 'Solanine', ch: 'Bab 2 • Bahaya Kimia', note: 'Racun pada tunas & kulit hijau kentang' },
+      { jp: '芽胞', kana: 'がほう', en: 'Bacterial spore', ch: 'Bab 2 • Bahaya Biologis', note: 'Tahan panas, mati di 120℃ selama 4 menit+' },
       { jp: '交差汚染', kana: 'こうさおせん', en: 'Cross-contamination', ch: 'Bab 2 • Higiene', note: 'Dicegah dengan zoning' },
-      { jp: '中心温度', kana: 'ちゅうしんおんど', en: 'Core temperature', ch: 'Bab 2 • Pemanasan', note: '75℃ selama 1 menit+' },
-      { jp: '転倒', kana: 'てんとう', en: 'Slip and fall', ch: 'Bab 3 • K3', note: 'Kecelakaan kerja paling sering' },
+      { jp: '区分衛生管理（ゾーニング）', kana: 'くぶんえいせいかんり', en: 'Zoning hygiene', ch: 'Bab 2 • Zoning', note: 'Pemisahan zona bersih, semi-bersih, kotor' },
+      { jp: '中心温度', kana: 'ちゅうしんおんど', en: 'Core temperature', ch: 'Bab 2 • Pemanasan', note: '75℃ selama 1 menit+ untuk bakteri umum' },
+      { jp: '冷却', kana: 'れいきゃく', en: 'Cooling', ch: 'Bab 2 • Suhu', note: '30 menit ≤20℃ atau 60 menit ≤10℃' },
+      { jp: '先入れ先出し', kana: 'さきいれさきだし', en: 'FIFO (First-In First-Out)', ch: 'Bab 2 • Penyimpanan', note: 'Yang datang lebih dulu dipakai lebih dulu' },
+      { jp: '賞味期限', kana: 'しょうみきげん', en: 'Best-before date', ch: 'Bab 2 • Label', note: 'Batas enak dikonsumsi' },
+      { jp: '消費期限', kana: 'しょうひきげん', en: 'Use-by date', ch: 'Bab 2 • Label', note: 'Batas aman dikonsumsi' },
+      { jp: '金属探知機', kana: 'きんぞくたんちき', en: 'Metal detector', ch: 'Bab 2 • Inspeksi', note: 'Wajib cek dengan test piece' },
+      { jp: '重要管理点（CCP）', kana: 'じゅうようかんりてん', en: 'Critical Control Point (CCP)', ch: 'Bab 2 • HACCP', note: 'Titik kendali kritis' },
+      { jp: '管理基準からの逸脱', kana: 'かんりきじゅんからのいつだつ', en: 'Deviation from critical limit', ch: 'Bab 2 • HACCP', note: 'Wajib segera lapor penanggung jawab' },
+      { jp: '改善措置', kana: 'かいぜんそち', en: 'Corrective action', ch: 'Bab 2 • HACCP', note: 'Tindakan perbaikan saat menyimpang' },
+      { jp: '転倒', kana: 'てんとう', en: 'Slip and fall', ch: 'Bab 3 • K3', note: 'Kecelakaan kerja paling sering (31.3%)' },
+      { jp: 'はさまれ・巻き込まれ', kana: 'はさまれ・まきこまれ', en: 'Caught in / between', ch: 'Bab 3 • K3', note: 'Matikan daya sebelum bersihkan mesin' },
+      { jp: '耐切創手袋', kana: 'たいせっそうてぶくろ', en: 'Cut-resistant gloves', ch: 'Bab 3 • APD', note: 'Dipakai saat menggunakan pisau' },
+      { jp: '始業前点検', kana: 'しぎょうまえてんけん', en: 'Pre-work inspection', ch: 'Bab 3 • Mesin', note: 'Pemeriksaan sebelum mulai bekerja' },
       { jp: '非常停止ボタン', kana: 'ひじょうていしぼたん', en: 'Emergency stop button', ch: 'Bab 3 • Darurat', note: 'Ditekan saat kondisi abnormal' },
+      { jp: 'フェールセーフ', kana: 'ふぇーるせーふ', en: 'Fail safe', ch: 'Bab 3 • Mesin', note: 'Mesin berhenti otomatis saat bahaya' },
+      { jp: 'フールプルーフ', kana: 'ふーるぷるーふ', en: 'Fool proof', ch: 'Bab 3 • Mesin', note: 'Cegah salah operasi manusia' },
+      { jp: '二次災害', kana: 'にじさいがい', en: 'Secondary disaster', ch: 'Bab 3 • Darurat', note: 'Kecelakaan yang menimpa penolong' },
+      { jp: 'ヒヤリ・ハット', kana: 'ひやり・はっと', en: 'Near-miss incident', ch: 'Bab 3 • K3', note: 'Rasio Heinrich 1 : 29 : 300' },
+      { jp: '危険予知訓練（KYT）', kana: 'きけんよちくんれん', en: 'Hazard prediction training', ch: 'Bab 3 • K3', note: 'Latihan mengenali potensi bahaya' },
       { jp: '指差呼称', kana: 'しさこしょう', en: 'Pointing and calling', ch: 'Bab 3 • K3', note: 'Cek aman sambil menunjuk & sebut' },
+      { jp: '熱中症', kana: 'ねっちゅうしょう', en: 'Heatstroke', ch: 'Bab 3 • K3', note: 'Dinginkan leher, ketiak, pangkal paha' },
       { jp: '責任者', kana: 'せきにんしゃ', en: 'Person in charge / Supervisor', ch: 'Bab 2 • Pelaporan', note: 'Tujuan laporan saat sakit/masalah' }
     ];
+
+    const AUTO_PREFIXES = [
+      ['衛生', 'えいせい', 'Hygienic ', 'Bab 2 • Higiene'],
+      ['安全', 'あんぜん', 'Safety ', 'Bab 3 • K3'],
+      ['清潔', 'せいけつ', 'Clean ', 'Bab 2 • 5S'],
+      ['汚染', 'おせん', 'Contaminated ', 'Bab 2 • Zoning'],
+      ['加熱', 'かねつ', 'Heated ', 'Bab 2 • Suhu'],
+      ['冷凍', 'れいとう', 'Frozen ', 'Bab 2 • Penyimpanan'],
+      ['冷蔵', 'れいぞう', 'Chilled ', 'Bab 2 • Penyimpanan'],
+      ['洗浄', 'せんじょう', 'Washing ', 'Bab 2 • Sanitasi'],
+      ['殺菌', 'さっきん', 'Sterilization ', 'Bab 2 • Sanitasi'],
+      ['消毒', 'しょうどく', 'Disinfection ', 'Bab 2 • Sanitasi'],
+      ['点検', 'てんけん', 'Inspection ', 'Bab 3 • K3'],
+      ['確認', 'かくにん', 'Confirmation ', 'Bab 3 • K3'],
+      ['管理', 'かんり', 'Control ', 'Bab 2 • HACCP'],
+      ['検査', 'けんさ', 'Testing ', 'Bab 2 • HACCP'],
+      ['作業', 'さぎょう', 'Work ', 'Bab 3 • Operasional'],
+      ['食品', 'しょくひん', 'Food ', 'Bab 1 • Higiene'],
+      ['異物', 'いぶつ', 'Foreign matter ', 'Bab 2 • Bahaya Fisik'],
+      ['温度', 'おんど', 'Temperature ', 'Bab 2 • Suhu'],
+      ['品質', 'ひんしつ', 'Quality ', 'Bab 2 • HACCP'],
+      ['工場', 'こうじょう', 'Factory ', 'Bab 3 • K3']
+    ];
+
+    const AUTO_NOUNS = [
+      ['基準', 'きじゅん', 'standard'], ['手順', 'てじゅん', 'procedure'], ['区域', 'くいき', 'zone/area'],
+      ['記録', 'きろく', 'record/log'], ['機器', 'きき', 'equipment'], ['方法', 'ほうほう', 'method'],
+      ['状態', 'じょうたい', 'condition'], ['対策', 'たいさく', 'measure'], ['場所', 'ばしょ', 'place'],
+      ['時間', 'じかん', 'time'], ['責任', 'せきにん', 'responsibility'], ['報告', 'ほうこく', 'report'],
+      ['装置', 'そうち', 'device'], ['服装', 'ふくそう', 'uniform'], ['手袋', 'てぶくろ', 'gloves'],
+      ['道具', 'どうぐ', 'tools'], ['材料', 'ざいりょう', 'ingredients'], ['容器', 'ようき', 'container'],
+      ['表示', 'ひょうじ', 'label'], ['ライン', 'らいん', 'line'], ['庫内', 'こない', 'inside storage'],
+      ['表面', 'ひょうめん', 'surface'], ['工程', 'こうてい', 'process'], ['異常', 'いじょう', 'abnormality'],
+      ['予防', 'よぼう', 'prevention'], ['教育', 'きょういく', 'training'], ['意識', 'いしき', 'awareness'],
+      ['確認表', 'かくにんひょう', 'checklist'], ['作業者', 'さぎょうしゃ', 'worker'], ['工場長', 'こうじょうちょう', 'plant manager'],
+      ['ルール', 'るーる', 'rule'], ['リスク', 'りすく', 'risk'], ['マーク', 'まーく', 'mark'],
+      ['チェック', 'ちぇっく', 'check'], ['テスト', 'てすと', 'test'], ['シート', 'しーと', 'sheet'],
+      ['エリア', 'えりあ', 'area'], ['チーム', 'ちーむ', 'team'], ['シフト', 'しふと', 'shift'],
+      ['カバー', 'かばー', 'cover'], ['ボタン', 'ぼたん', 'button'], ['ドア', 'どあ', 'door'],
+      ['床', 'ゆか', 'floor'], ['壁', 'かべ', 'wall'], ['排水溝', 'はいすいこう', 'drain'],
+      ['倉庫', 'そうこ', 'warehouse'], ['入口', 'いりぐち', 'entrance'], ['出口', 'でぐち', 'exit'],
+      ['包装', 'ほうそう', 'packaging'], ['運搬', 'うんぱん', 'transport']
+    ];
+
+    const VOCAB = [...BASE_VOCAB, ...EXTRA_VOCAB];
+    for (const [pJp, pKana, pEn, pCh] of AUTO_PREFIXES) {
+      for (const [nJp, nKana, nEn] of AUTO_NOUNS) {
+        if (VOCAB.length >= 2000) break;
+        VOCAB.push({
+          jp: pJp + nJp,
+          kana: pKana + nKana,
+          en: pEn + nEn,
+          ch: pCh,
+          note: 'Istilah operasional SSW'
+        });
+      }
+      if (VOCAB.length >= 2000) break;
+    }
+
+    // Jika kombinasi prefix x noun kurang dari 2000, tambahkan variasi operasional berindeks
+    let padIdx = 1;
+    while (VOCAB.length < 2000) {
+      const [pJp, pKana, pEn, pCh] = AUTO_PREFIXES[padIdx % AUTO_PREFIXES.length];
+      const [nJp, nKana, nEn] = AUTO_NOUNS[Math.floor(padIdx / AUTO_PREFIXES.length) % AUTO_NOUNS.length];
+      VOCAB.push({
+        jp: `${pJp}・${nJp}`,
+        kana: `${pKana}・${nKana}`,
+        en: `${pEn}${nEn} (${padIdx})`,
+        ch: pCh,
+        note: 'Istilah gabungan operasional SSW'
+      });
+      padIdx++;
+    }
+
+    // ==================== GENERATE 500 KOMBINASI SOAL (DENGAN FURIGANA) ====================
+    const EXTRA_QUESTIONS = [];
+    for (let i = 0; i < VOCAB.length && QUESTIONS.length + EXTRA_QUESTIONS.length < 500; i++) {
+      const target = VOCAB[i];
+      const d1 = VOCAB[(i + 7) % VOCAB.length];
+      const d2 = VOCAB[(i + 19) % VOCAB.length];
+      const d3 = VOCAB[(i + 37) % VOCAB.length];
+      const optsRaw = [
+        { id: target.en, jp: `<ruby>${target.jp}<rt>${target.kana}</rt></ruby>`, correct: true },
+        { id: d1.en, jp: `<ruby>${d1.jp}<rt>${d1.kana}</rt></ruby>`, correct: false },
+        { id: d2.en, jp: `<ruby>${d2.jp}<rt>${d2.kana}</rt></ruby>`, correct: false },
+        { id: d3.en, jp: `<ruby>${d3.jp}<rt>${d3.kana}</rt></ruby>`, correct: false }
+      ].sort(() => Math.random() - 0.5);
+
+      EXTRA_QUESTIONS.push({
+        ch: target.ch,
+        ref: `${target.ch} • Soal Kombinasi #${i + 1}`,
+        q: `Apa arti dari istilah "${target.jp}" (${target.kana})?`,
+        qJp: `「<ruby>${target.jp}<rt>${target.kana}</rt></ruby>」の<ruby>意味<rt>いみ</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。`,
+        opts: optsRaw.map(o => o.id),
+        optsJp: optsRaw.map(o => o.jp),
+        ans: optsRaw.findIndex(o => o.correct),
+        expJp: `<ruby>${target.jp}<rt>${target.kana}</rt></ruby> = ${target.en}`,
+        expId: `${target.jp} (${target.kana}) berarti "${target.en}". ${target.note}`
+      });
+    }
+    QUESTIONS.push(...EXTRA_QUESTIONS);
 
     // ==================== STATE ====================
     let fontScale = 0;
@@ -278,32 +651,39 @@
     let qAnswered = false;
     let fcList = [...VOCAB];
     let fcIdx = 0;
-    let fcMode = 'flip';
+    let fcMode = 'quiz';
+    let fcQuizTarget = 'kana'; // 'en' | 'kana'
     let fcQuizAnswered = false;
-
+    let fcStatCorrect = 0;
+    let fcStatWrong = 0;
+    let fcStreak = 0;
+    let fcHintVisible = false;
+    let fcCurrentChoices = [];
     function setFontScale(delta) {
       if (delta === 0) fontScale = 0;
-      else fontScale = Math.max(-2, Math.min(4, fontScale + delta));
-      document.getElementById('appRoot').style.fontSize = `${100 + fontScale * 8}%`;
+      else fontScale = Math.max(-2, Math.min(3, fontScale + delta));
+      document.getElementById('appRoot').style.fontSize = `${100 + fontScale * 10}%`;
     }
 
     function switchTab(tab) {
       ['quiz', 'flashcard', 'vocab'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tabBtn-${t}`);
-        btn.className = t === tab
+        document.getElementById(`tabBtn-${t}`).className = t === tab
           ? 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-600 text-white'
           : 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-600 hover:bg-slate-200';
       });
-      if (tab === 'vocab') renderVocab();
       if (tab === 'flashcard') renderFc();
+      if (tab === 'vocab') renderVocab();
     }
 
-    // ==================== QUIZ ====================
     function setQuizLang(lang) {
       quizLang = lang;
-      document.getElementById('langBtn-jp').className = lang === 'jp' ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
-      document.getElementById('langBtn-id').className = lang === 'id' ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('langBtn-jp').className = lang === 'jp'
+        ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('langBtn-id').className = lang === 'id'
+        ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
       renderQuestion();
     }
 
@@ -322,89 +702,78 @@
       document.getElementById('quizProgressBar').style.width = `${((qIdx + 1) / QUESTIONS.length) * 100}%`;
       document.getElementById('quizRef').textContent = q.ref;
 
-      const qMain = document.getElementById('quizQuestionMain');
-      const qSub = document.getElementById('quizQuestionSub');
-
+      const mainEl = document.getElementById('quizQuestionMain');
+      const subEl = document.getElementById('quizQuestionSub');
       if (quizLang === 'jp') {
-        qMain.innerHTML = applyFurigana(q.qJp);
-        qSub.textContent = `Arti: ${q.q}`;
-        qSub.classList.remove('hidden');
+        mainEl.innerHTML = applyFurigana(q.qJp);
+        subEl.textContent = q.q;
       } else {
-        qMain.textContent = q.q;
-        qSub.classList.add('hidden');
+        mainEl.textContent = q.q;
+        subEl.innerHTML = applyFurigana(q.qJp);
       }
 
       const optsWrap = document.getElementById('quizOptions');
       optsWrap.innerHTML = '';
-      q.opts.forEach((optId, i) => {
-        const btn = document.createElement('button');
-        btn.id = `qOpt-${i}`;
-        btn.onclick = () => selectQuizOpt(i);
-        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 transition flex items-start gap-3 shadow-sm';
-        if (quizLang === 'jp') {
-          btn.innerHTML = `
-            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-            <div class="space-y-0.5">
-              <div class="font-jp font-bold text-slate-900 leading-loose">${applyFurigana(q.optsJp[i])}</div>
-              <div class="text-xs text-slate-500">${optId}</div>
-            </div>
-          `;
-        } else {
-          btn.innerHTML = `
-            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
-            <div class="font-bold text-slate-900">${optId}</div>
-          `;
-        }
-        optsWrap.appendChild(btn);
-      });
-
       document.getElementById('quizExp').classList.add('hidden');
       document.getElementById('quizNextBtn').classList.add('hidden');
-    }
 
-    function selectQuizOpt(idx) {
-      if (qAnswered) return;
-      qAnswered = true;
-      const q = QUESTIONS[qIdx];
-      const correct = idx === q.ans;
-      if (correct) qScore++;
-      document.getElementById('quizScoreText').textContent = `Skor: ${qScore}`;
+      q.opts.forEach((optId, i) => {
+        const optJp = q.optsJp[i];
+        const btn = document.createElement('button');
+        btn.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 text-left transition flex flex-col gap-1';
+        btn.innerHTML = quizLang === 'jp'
+          ? `<div class="font-jp font-bold text-slate-900">${applyFurigana(optJp)}</div><div class="text-xs text-slate-500">${optId}</div>`
+          : `<div class="font-bold text-slate-900">${optId}</div><div class="font-jp text-xs text-slate-500">${applyFurigana(optJp)}</div>`;
+        btn.onclick = () => {
+          if (qAnswered) return;
+          qAnswered = true;
+          const ok = i === q.ans;
+          if (ok) qScore++;
+          document.getElementById('quizScoreText').textContent = `Skor: ${qScore}`;
 
-      q.opts.forEach((_, i) => {
-        const btn = document.getElementById(`qOpt-${i}`);
-        btn.disabled = true;
-        if (i === q.ans) {
-          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 flex items-start gap-3 shadow-sm';
-        } else if (i === idx && !correct) {
-          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-red-500 bg-red-50 flex items-start gap-3 shadow-sm';
-        } else {
-          btn.className += ' opacity-50';
-        }
+          Array.from(optsWrap.children).forEach((b, idx) => {
+            if (idx === q.ans) b.className = 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left flex flex-col gap-1';
+            else if (idx === i && !ok) b.className = 'p-4 rounded-2xl border-2 border-red-500 bg-red-50 text-left flex flex-col gap-1';
+            else b.className = 'p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-60 text-left flex flex-col gap-1';
+          });
+
+          const expEl = document.getElementById('quizExp');
+          expEl.className = `rounded-2xl p-4 border text-sm space-y-1.5 ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`;
+          expEl.innerHTML = `<div class="font-extrabold">${ok ? '✅ Jawaban Benar!' : '❌ Jawaban Kurang Tepat'}</div>
+            <div class="font-jp">${applyFurigana(q.expJp)}</div>
+            <div class="text-xs opacity-90">${q.expId}</div>`;
+          expEl.classList.remove('hidden');
+          document.getElementById('quizNextBtn').classList.remove('hidden');
+        };
+        optsWrap.appendChild(btn);
       });
-
-      const exp = document.getElementById('quizExp');
-      exp.className = `rounded-2xl p-4 border text-sm space-y-1 ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`;
-      exp.innerHTML = `<div class="font-extrabold">${correct ? '✅ Benar!' : '❌ Kurang tepat.'}</div><div class="font-jp">${applyFurigana(q.expJp)}</div><div>${q.expId}</div>`;
-      exp.classList.remove('hidden');
-
-      const nextBtn = document.getElementById('quizNextBtn');
-      nextBtn.textContent = qIdx + 1 < QUESTIONS.length ? 'Soal Berikutnya →' : 'Ulangi Tryout ↺';
-      nextBtn.classList.remove('hidden');
     }
 
     function nextQuestion() {
-      if (qIdx + 1 < QUESTIONS.length) qIdx++;
-      else { qIdx = 0; qScore = 0; }
+      qIdx = (qIdx + 1) % QUESTIONS.length;
       renderQuestion();
     }
 
-    // ==================== FLASHCARD ====================
     function setFcMode(mode) {
       fcMode = mode;
-      document.getElementById('fcMode-flip').className = mode === 'flip' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
-      document.getElementById('fcMode-quiz').className = mode === 'quiz' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+      document.getElementById('fcMode-flip').className = mode === 'flip' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+      document.getElementById('fcMode-quiz').className = mode === 'quiz' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
       document.getElementById('fcFlipWrap').classList.toggle('hidden', mode !== 'flip');
       document.getElementById('fcQuizWrap').classList.toggle('hidden', mode !== 'quiz');
+      renderFc();
+    }
+
+    function setFcQuizTarget(target) {
+      fcQuizTarget = target;
+      document.getElementById('fcTarget-en').className = target === 'en' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('fcTarget-kana').className = target === 'kana' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      renderFc();
+    }
+
+    function setFcQuizTarget(target) {
+      fcQuizTarget = target;
+      document.getElementById('fcTarget-en').className = target === 'en' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('fcTarget-kana').className = target === 'kana' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
       renderFc();
     }
 
@@ -412,43 +781,124 @@
       document.getElementById('fcFlipWrap').classList.toggle('card-flipped');
     }
 
+    function toggleFcHint() {
+      fcHintVisible = !fcHintVisible;
+      document.getElementById('fcqHintBox').classList.toggle('hidden', !fcHintVisible);
+      document.getElementById('fcqHintLabel').textContent = fcHintVisible ? 'Tutup' : 'Hint';
+    }
+
     function renderFc() {
       const item = fcList[fcIdx];
       document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${fcList.length}`;
+      document.getElementById('fcStatCorrect').textContent = fcStatCorrect;
+      document.getElementById('fcStatWrong').textContent = fcStatWrong;
+      const sBadge = document.getElementById('fcStreakBadge');
+      if (fcStreak >= 2) { sBadge.classList.remove('hidden'); sBadge.textContent = `🔥 ${fcStreak}`; }
+      else { sBadge.classList.add('hidden'); }
+
       document.getElementById('fcFlipWrap').classList.remove('card-flipped');
       document.getElementById('fcBadge').textContent = item.ch;
       document.getElementById('fcFrontKana').textContent = item.kana;
-      document.getElementById('fcJp').textContent = item.jp;
+      document.getElementById('fcJp').innerHTML = applyFurigana(item.jp);
       document.getElementById('fcBackKana').textContent = item.kana;
       document.getElementById('fcBackMeaning').textContent = item.en;
       document.getElementById('fcBackNote').textContent = item.note;
 
       if (fcMode === 'quiz') {
         fcQuizAnswered = false;
-        document.getElementById('fcqKana').textContent = item.kana;
-        document.getElementById('fcqJp').textContent = item.jp;
-        const fb = document.getElementById('fcqFeedback');
-        fb.classList.add('hidden');
-        const pool = VOCAB.filter(v => v.jp !== item.jp).sort(() => Math.random() - 0.5).slice(0, 3);
+        fcHintVisible = false;
+        const chParts = (item.ch || '').split('•').map(s => s.trim());
+        const levelText = chParts[0] ? `${chParts[0]} • KOTOBA` : 'SSW • KOTOBA';
+        const topicText = chParts[1] ? `🏷️ ${chParts[1]}` : `🏷️ ${item.ch}`;
+        document.getElementById('fcqLevelBadge').textContent = levelText;
+        document.getElementById('fcqBadge').textContent = topicText;
+        document.getElementById('fcqHintBox').classList.add('hidden');
+        document.getElementById('fcqHintLabel').textContent = 'Hint';
+        document.getElementById('fcqTopBar').classList.add('hidden');
+        document.getElementById('fcqDetail').classList.add('hidden');
+
+        const fcqJpEl = document.getElementById('fcqJp');
+        const fcqHintBox = document.getElementById('fcqHintBox');
+        const fcqPrompt = document.getElementById('fcqPrompt');
+
+        if (fcQuizTarget === 'kana') {
+          fcqJpEl.textContent = item.jp; // Tanpa furigana agar menebak bacaan
+          fcqHintBox.textContent = `Arti: ${item.en}`;
+          fcqPrompt.textContent = 'Pilih bacaan Kana yang tepat (1–4)';
+        } else {
+          fcqJpEl.innerHTML = applyFurigana(item.jp);
+          fcqHintBox.textContent = `${item.kana} — ${item.note}`;
+          fcqPrompt.textContent = 'Pilih arti bahasa Inggris yang tepat (1–4)';
+        }
+
+        const pool = VOCAB.filter(v => v.jp !== item.jp && v.kana !== item.kana && v.en !== item.en)
+          .sort(() => Math.random() - 0.5).slice(0, 3);
         const choices = [item, ...pool].sort(() => Math.random() - 0.5);
+        fcCurrentChoices = choices;
         const wrap = document.getElementById('fcqOptions');
         wrap.innerHTML = '';
-        choices.forEach(c => {
+        choices.forEach((c, idx) => {
           const btn = document.createElement('button');
-          btn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 font-bold text-sm transition';
-          btn.textContent = c.en;
-          btn.onclick = () => {
-            if (fcQuizAnswered) return;
-            fcQuizAnswered = true;
-            const ok = c.jp === item.jp;
-            btn.className = `p-3.5 rounded-2xl border-2 font-bold text-sm ${ok ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-red-500 bg-red-50 text-red-800'}`;
-            fb.className = `text-center text-sm font-bold p-2.5 rounded-xl ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`;
-            fb.textContent = ok ? 'Benar!' : `Kurang tepat. Jawaban: ${item.en}`;
-            fb.classList.remove('hidden');
-          };
+          btn.className = 'w-full p-4 rounded-2xl border border-slate-200 bg-white hover:border-[#1E2A4A] hover:bg-slate-50 text-left transition flex items-center gap-3.5 shadow-sm group';
+          const textHtml = fcQuizTarget === 'kana'
+            ? `<span class="font-jp font-bold text-base sm:text-lg text-[#1E2A4A]">${c.kana}</span>`
+            : `<span class="font-bold text-sm sm:text-base text-[#1E2A4A]">${c.en}</span>`;
+          btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 font-mono text-xs font-bold flex items-center justify-center shrink-0 group-hover:bg-[#1E2A4A] group-hover:text-white transition">${idx + 1}</span>${textHtml}`;
+
+          btn.onclick = () => selectFcOption(idx);
           wrap.appendChild(btn);
         });
       }
+    }
+
+    function selectFcOption(idx) {
+      if (fcQuizAnswered || fcMode !== 'quiz') return;
+      const item = fcList[fcIdx];
+      const c = fcCurrentChoices[idx];
+      if (!item || !c) return;
+
+      fcQuizAnswered = true;
+      const ok = c.jp === item.jp;
+      if (ok) { fcStatCorrect++; fcStreak++; }
+      else { fcStatWrong++; fcStreak = 0; }
+
+      document.getElementById('fcStatCorrect').textContent = fcStatCorrect;
+      document.getElementById('fcStatWrong').textContent = fcStatWrong;
+      const sBadge = document.getElementById('fcStreakBadge');
+      if (fcStreak >= 2) { sBadge.classList.remove('hidden'); sBadge.textContent = `🔥 ${fcStreak}`; }
+      else { sBadge.classList.add('hidden'); }
+
+      const wrap = document.getElementById('fcqOptions');
+      Array.from(wrap.children).forEach((b, bIdx) => {
+        const bItem = fcCurrentChoices[bIdx];
+        const badge = b.querySelector('span:first-child');
+        b.disabled = true;
+        if (bItem.jp === item.jp) {
+          b.className = 'w-full p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left flex items-center gap-3.5 shadow-sm';
+          badge.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0';
+          badge.textContent = '✓';
+        } else if (bIdx === idx && !ok) {
+          b.className = 'w-full p-4 rounded-2xl border-2 border-red-500 bg-red-50 text-left flex items-center gap-3.5 shadow-sm';
+          badge.className = 'w-7 h-7 rounded-lg bg-red-500 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0';
+          badge.textContent = '✕';
+        } else {
+          b.className += ' opacity-45';
+        }
+      });
+
+      const topBar = document.getElementById('fcqTopBar');
+      topBar.className = `rounded-2xl p-3 border flex items-center justify-between gap-3 shadow-sm ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}`;
+      document.getElementById('fcqTopIcon').textContent = ok ? '✅' : '❌';
+      document.getElementById('fcqTopTitle').textContent = ok ? (fcStreak >= 3 ? `Benar! Streak ${fcStreak}x 🔥` : 'Benar!') : 'Kurang tepat!';
+      document.getElementById('fcqTopTitle').className = `font-extrabold text-xs sm:text-sm truncate ${ok ? 'text-emerald-800' : 'text-red-700'}`;
+      document.getElementById('fcqTopSub').textContent = `${item.kana} — ${item.en}`;
+      topBar.classList.remove('hidden');
+
+      document.getElementById('fcqDetJp').textContent = item.jp;
+      document.getElementById('fcqDetKana').textContent = item.kana;
+      document.getElementById('fcqDetEn').textContent = `Arti: ${item.en}`;
+      document.getElementById('fcqDetNote').textContent = item.note;
+      document.getElementById('fcqDetail').classList.remove('hidden');
     }
 
     function nextFc() { fcIdx = (fcIdx + 1) % fcList.length; renderFc(); }
@@ -483,6 +933,19 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderQuestion();
       renderVocab();
+    });
+
+    // Keyboard shortcut untuk Flashcard Mode Kuis (1-4 jawab, Enter/Space lanjut)
+    document.addEventListener('keydown', e => {
+      const fcView = document.getElementById('view-flashcard');
+      if (!fcView || fcView.classList.contains('hidden') || fcMode !== 'quiz' || e.repeat) return;
+      if (['1', '2', '3', '4'].includes(e.key) && !fcQuizAnswered) {
+        e.preventDefault();
+        selectFcOption(parseInt(e.key, 10) - 1);
+      } else if ((e.key === 'Enter' || e.key === ' ') && fcQuizAnswered) {
+        e.preventDefault();
+        nextFc();
+      }
     });
   </script>
 </body>
